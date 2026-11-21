@@ -289,6 +289,40 @@ canvas {
 .interaction-hint[hidden],
 .dialogue-box[hidden] { display: none; }
 
+.level-up-notification {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  z-index: 7;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 8px 12px;
+  border: 1px solid #e2df98;
+  border-radius: 6px;
+  background: rgba(82, 90, 52, 0.96);
+  color: #fff9c9;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+.level-up-notification[hidden] { display: none; }
+
+.character-xp-track {
+  height: 7px;
+  margin: 6px 0;
+  border: 1px solid #52604e;
+  border-radius: 8px;
+  background: #101710;
+  overflow: hidden;
+}
+.character-xp-track span {
+  display: block;
+  height: 100%;
+  background: #d2df91;
+  transition: width 180ms linear;
+}
+
 .interaction-hint {
   top: 18px;
   left: 50%;

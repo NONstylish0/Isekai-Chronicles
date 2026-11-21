@@ -17,6 +17,8 @@ No build tools, packages, or internet connection are required.
 - Three interactable town NPCs with reusable dialogue
 - Introductory quest tracking with Gold and XP rewards
 - Functional Quests menu
+- Functional Character menu with levels, XP, HP, and attack damage
+- Player leveling with reusable XP awards
 - Tall-grass wild encounters in the Starting Meadow
 - Turn-based battles with Slime, Goblin, and Wild Wolf encounters
 - Weighted meadow encounter tables

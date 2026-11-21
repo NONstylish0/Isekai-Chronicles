@@ -32,6 +32,8 @@ const basicAttackButton = document.querySelector("#basic-attack-button");
 const battleReturnButton = document.querySelector("#battle-return-button");
 const monsterName = document.querySelector("#monster-name");
 const monsterAvatar = document.querySelector("#monster-avatar");
+const levelUpNotification = document.querySelector("#level-up-notification");
+const playerLevelSummary = document.querySelector("#player-level-summary");
 
 const TILE = 16;
 const PLAYER_SPEED = 90; // world pixels per second
@@ -44,8 +46,10 @@ const player = {
   color: "#e8d7a4",
   gold: 0,
   xp: 0,
+  level: 1,
   hp: 30,
-  maxHp: 30
+  maxHp: 30,
+  attackDamage: 8
 };
 
 const keys = new Set();
@@ -57,7 +61,8 @@ let transitionCooldown = 0;
 const ENCOUNTER_PROBABILITY = 0.12;
 const ENCOUNTER_DISTANCE_THRESHOLD = 24;
 const ENCOUNTER_COOLDOWN_SECONDS = 2.5;
-const PLAYER_ATTACK_DAMAGE = 8;
+const LEVEL_UP_HP_INCREASE = 5;
+const LEVEL_UP_ATTACK_INCREASE = 1;
 
 let battleOpen = false;
 let enemyTurn = false;
@@ -329,6 +334,7 @@ document.querySelectorAll("[data-placeholder]").forEach((button) => {
 });
 
 document.querySelector("[data-menu=\"Quests\"]").addEventListener("click", renderQuestMenu);
+document.querySelector("[data-menu=\"Character\"]").addEventListener("click", renderCharacterMenu);
 questAcceptButton.addEventListener("click", acceptWalkBeyondTown);
 questDeclineButton.addEventListener("click", declineWalkBeyondTown);
 basicAttackButton.addEventListener("click", playerBasicAttack);
@@ -358,7 +364,8 @@ function updateNearbyNpc() {
 
 function updatePlayerProgressUI() {
   goldValue.textContent = String(player.gold);
-  xpValue.textContent = String(player.xp);
+  xpValue.textContent = `${player.xp} / ${xpRequiredForNextLevel(player.level)}`;
+  playerLevelSummary.textContent = `Level ${player.level} · Wanderer`;
   updateHpUI();
 
   const objectiveTitle = document.querySelector(".objective-card strong");
@@ -402,6 +409,64 @@ function renderQuestMenu() {
   }
 
   menuStatus.innerHTML = content;
+}
+
+function xpRequiredForNextLevel(level) {
+  return level * 100;
+}
+
+function showLevelUpNotification(levelsGained, hpIncrease, attackIncrease) {
+  if (levelsGained <= 0) return;
+  levelUpNotification.hidden = false;
+  levelUpNotification.textContent =
+    `Level Up! Level ${player.level - levelsGained} → ${player.level} · ` +
+    `HP +${hpIncrease} · Basic Attack +${attackIncrease}`;
+  window.clearTimeout(showLevelUpNotification.timeoutId);
+  showLevelUpNotification.timeoutId = window.setTimeout(() => {
+    levelUpNotification.hidden = true;
+  }, 3500);
+}
+
+function awardXp(amount) {
+  if (!Number.isFinite(amount) || amount <= 0) return;
+
+  const startingLevel = player.level;
+  player.xp += amount;
+  let levelsGained = 0;
+  let hpIncrease = 0;
+  let attackIncrease = 0;
+
+  while (player.xp >= xpRequiredForNextLevel(player.level)) {
+    player.xp -= xpRequiredForNextLevel(player.level);
+    player.level += 1;
+    player.maxHp += LEVEL_UP_HP_INCREASE;
+    player.hp = Math.min(player.hp + LEVEL_UP_HP_INCREASE, player.maxHp);
+    player.attackDamage += LEVEL_UP_ATTACK_INCREASE;
+    levelsGained += 1;
+    hpIncrease += LEVEL_UP_HP_INCREASE;
+    attackIncrease += LEVEL_UP_ATTACK_INCREASE;
+  }
+
+  updatePlayerProgressUI();
+  if (levelsGained > 0) {
+    showLevelUpNotification(levelsGained, hpIncrease, attackIncrease);
+  }
+  return { startingLevel, levelsGained, finalLevel: player.level };
+}
+
+function renderCharacterMenu() {
+  const requiredXp = xpRequiredForNextLevel(player.level);
+  const progressPercent = `${Math.max(0, Math.min(100, player.xp / requiredXp * 100))}%`;
+  menuStatus.innerHTML =
+    "<strong>Character</strong>" +
+    `<div class="quest-entry">` +
+    `<strong>Adventurer</strong>` +
+    `<p><b>Level:</b> ${player.level}</p>` +
+    `<p><b>XP:</b> ${player.xp} / ${requiredXp}</p>` +
+    `<div class="character-xp-track" aria-label="XP progress"><span style="width:${progressPercent}"></span></div>` +
+    `<p><b>HP:</b> ${player.hp} / ${player.maxHp}</p>` +
+    `<p><b>Basic Attack:</b> ${player.attackDamage}</p>` +
+    `</div>`;
 }
 
 function getEnemyLabel(monster) {
@@ -458,14 +523,14 @@ function playerBasicAttack() {
   if (!battleOpen || enemyTurn || battleOutcome) return;
   enemyTurn = true;
   basicAttackButton.disabled = true;
-  enemyHp = Math.max(0, enemyHp - PLAYER_ATTACK_DAMAGE);
+  enemyHp = Math.max(0, enemyHp - player.attackDamage);
   updateHpUI();
 
   if (enemyHp === 0) {
     battleOutcome = "victory";
     enemyTurn = false;
     player.gold += currentMonster.goldReward;
-    player.xp += currentMonster.xpReward;
+    awardXp(currentMonster.xpReward);
     const enemyLabel = getEnemyLabel(currentMonster);
     battleMessage.textContent =
       `Victory! The ${enemyLabel} was defeated. ` +
@@ -477,7 +542,7 @@ function playerBasicAttack() {
     return;
   }
 
-  battleMessage.textContent = `You hit the ${getEnemyLabel(currentMonster)} for ${PLAYER_ATTACK_DAMAGE} damage.`;
+  battleMessage.textContent = `You hit the ${getEnemyLabel(currentMonster)} for ${player.attackDamage} damage.`;
   window.setTimeout(() => {
     if (!battleOpen || battleOutcome) return;
     player.hp = Math.max(0, player.hp - currentMonster.attackDamage);
@@ -594,7 +659,7 @@ function completeWalkBeyondTown() {
   questState.status = "completed";
   questState.rewardsClaimed = true;
   player.gold += quests.walkBeyondTown.goldReward;
-  player.xp += quests.walkBeyondTown.xpReward;
+  awardXp(quests.walkBeyondTown.xpReward);
   updatePlayerProgressUI();
   renderQuestMenu();
 }
