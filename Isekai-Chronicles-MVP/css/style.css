@@ -235,6 +235,12 @@ h1 {
 .world-header strong { display: block; font-family: Georgia, serif; font-size: 14px; }
 .coordinates { color: var(--muted); font-size: 12px; }
 .game-footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; }
+.save-status {
+  min-width: 0;
+  color: var(--accent);
+  font-size: 9px;
+  text-align: center;
+}
 .game-footer button { padding: 5px 10px; }
 
 kbd {

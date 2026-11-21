@@ -10,6 +10,7 @@ const footerMenuButton = document.querySelector("#menu-button-footer");
 const menuCloseButton = document.querySelector("#menu-close");
 const mainMenu = document.querySelector("#main-menu");
 const menuStatus = document.querySelector("#menu-status");
+const saveStatus = document.querySelector("#save-status");
 const interactionHint = document.querySelector("#interaction-hint");
 const dialogueBox = document.querySelector("#dialogue-box");
 const dialogueName = document.querySelector("#dialogue-name");
@@ -35,9 +36,12 @@ const monsterName = document.querySelector("#monster-name");
 const monsterAvatar = document.querySelector("#monster-avatar");
 const levelUpNotification = document.querySelector("#level-up-notification");
 const playerLevelSummary = document.querySelector("#player-level-summary");
+const newGameButton = document.querySelector("[data-new-game]");
 
 const TILE = 16;
 const PLAYER_SPEED = 90; // world pixels per second
+const SAVE_VERSION = 1;
+const SAVE_STORAGE_KEY = "isekaiChronicles.save";
 
 const player = {
   x: 10 * TILE + TILE / 2,
@@ -69,6 +73,7 @@ const inventory = {
 const keys = new Set();
 const suppressedKeys = new Set();
 let menuOpen = false;
+let saveSuppressed = false;
 let transitionCooldown = 0;
 
 // Random encounter settings. Adjust these values in one place.
@@ -323,6 +328,228 @@ const questStates = {
   }
 };
 
+function setSaveStatus(message) {
+  saveStatus.textContent = message;
+}
+
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function hasOwn(value, key) {
+  return Object.prototype.hasOwnProperty.call(value, key);
+}
+
+function savedInteger(source, key, fallback, min, max) {
+  if (!hasOwn(source, key)) return fallback;
+  const value = source[key];
+  if (!Number.isSafeInteger(value) || value < min || value > max) return null;
+  return value;
+}
+
+function savedCoordinate(source, key, fallback) {
+  if (!hasOwn(source, key)) return fallback;
+  const value = source[key];
+  if (!Number.isFinite(value)) return null;
+  return value;
+}
+
+function isValidSavedPosition(map, x, y) {
+  const halfWidth = player.width / 2;
+  const halfHeight = player.height / 2;
+  const corners = [
+    [x - halfWidth, y - halfHeight],
+    [x + halfWidth, y - halfHeight],
+    [x - halfWidth, y + halfHeight],
+    [x + halfWidth, y + halfHeight]
+  ];
+
+  return corners.every(([worldX, worldY]) => {
+    const col = Math.floor(worldX / TILE);
+    const row = Math.floor(worldY / TILE);
+    if (row < 0 || col < 0 || row >= map.rows || col >= map.cols) return false;
+    return !["tree", "rock", "building"].includes(map.world[row][col]);
+  });
+}
+
+function normalizeSaveData(data) {
+  if (!isRecord(data) || data.version !== SAVE_VERSION) return null;
+
+  const playerData = data.player === undefined ? {} : data.player;
+  const inventoryData = data.inventory === undefined ? {} : data.inventory;
+  const questsData = data.quests === undefined ? {} : data.quests;
+  const worldData = data.world === undefined ? {} : data.world;
+  if (![playerData, inventoryData, questsData, worldData].every(isRecord)) return null;
+
+  const level = savedInteger(playerData, "level", player.level, 1, 10000);
+  const xp = savedInteger(playerData, "xp", player.xp, 0, 1000000000);
+  const gold = savedInteger(playerData, "gold", player.gold, 0, 1000000000);
+  const maxHp = savedInteger(playerData, "maxHp", player.maxHp, 1, 100000);
+  const hp = savedInteger(playerData, "hp", Math.min(player.hp, maxHp === null ? player.maxHp : maxHp), 0, 100000);
+  const attackDamage = savedInteger(playerData, "attackDamage", player.attackDamage, 1, 100000);
+  if ([level, xp, gold, maxHp, hp, attackDamage].some((value) => value === null)) return null;
+  if (xp >= xpRequiredForNextLevel(level) || hp > maxHp) return null;
+
+  const mapKey = hasOwn(worldData, "mapKey") ? worldData.mapKey : activeMapKey;
+  if (typeof mapKey !== "string" || !hasOwn(maps, mapKey)) return null;
+  const map = maps[mapKey];
+  const x = savedCoordinate(worldData, "x", map.spawn.x);
+  const y = savedCoordinate(worldData, "y", map.spawn.y);
+  if (x === null || y === null || !isValidSavedPosition(map, x, y)) return null;
+
+  const loadedInventory = {};
+  for (const itemId of Object.keys(itemDatabase)) {
+    const quantity = savedInteger(inventoryData, itemId, inventory[itemId] || 0, 0, 1000000);
+    if (quantity === null) return null;
+    loadedInventory[itemId] = quantity;
+  }
+
+  const loadedQuests = {};
+  for (const [questId, currentState] of Object.entries(questStates)) {
+    if (!hasOwn(questsData, questId)) {
+      loadedQuests[questId] = { ...currentState };
+      continue;
+    }
+
+    const savedState = questsData[questId];
+    if (!isRecord(savedState)) return null;
+    const stageFallback = savedState.status === "completed" ? 2 : 0;
+    const stage = savedInteger(savedState, "stage", stageFallback, 0, quests[questId].objectives.length - 1);
+    if (stage === null) return null;
+
+    const claimedFallback = savedState.status === "completed";
+    const rewardsClaimed = hasOwn(savedState, "rewardsClaimed")
+      ? savedState.rewardsClaimed
+      : claimedFallback;
+    const statusFallback = stage > 0
+      ? (rewardsClaimed ? "completed" : "active")
+      : "available";
+    const status = hasOwn(savedState, "status") ? savedState.status : statusFallback;
+    if (typeof rewardsClaimed !== "boolean") return null;
+    if (!["available", "active", "completed"].includes(status)) return null;
+    if (status === "available" && (stage !== 0 || rewardsClaimed)) return null;
+    if (status === "active" && rewardsClaimed) return null;
+    if (status === "completed" && (stage !== 2 || !rewardsClaimed)) return null;
+    loadedQuests[questId] = { status, stage, rewardsClaimed };
+  }
+
+  return {
+    player: { level, xp, gold, hp, maxHp, attackDamage },
+    inventory: loadedInventory,
+    quests: loadedQuests,
+    world: { mapKey, x, y }
+  };
+}
+
+function createSaveData() {
+  const savedInventory = {};
+  for (const itemId of Object.keys(itemDatabase)) {
+    savedInventory[itemId] = inventory[itemId] || 0;
+  }
+
+  const savedQuests = {};
+  for (const [questId, state] of Object.entries(questStates)) {
+    savedQuests[questId] = { ...state };
+  }
+
+  return {
+    version: SAVE_VERSION,
+    savedAt: new Date().toISOString(),
+    player: {
+      level: player.level,
+      xp: player.xp,
+      hp: player.hp,
+      maxHp: player.maxHp,
+      gold: player.gold,
+      attackDamage: player.attackDamage
+    },
+    inventory: savedInventory,
+    quests: savedQuests,
+    world: {
+      mapKey: activeMapKey,
+      x: player.x,
+      y: player.y
+    }
+  };
+}
+
+function saveProgress() {
+  if (saveSuppressed) return false;
+  if (battleOpen && battleOutcome !== "victory") return false;
+
+  try {
+    window.localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(createSaveData()));
+    setSaveStatus("Saved");
+    return true;
+  } catch (error) {
+    console.error("Could not save game progress.", error);
+    setSaveStatus("Storage unavailable");
+    return false;
+  }
+}
+
+function loadProgress() {
+  let serialized;
+  try {
+    serialized = window.localStorage.getItem(SAVE_STORAGE_KEY);
+  } catch (error) {
+    console.error("Could not read saved game progress.", error);
+    setSaveStatus("Storage unavailable");
+    return false;
+  }
+
+  if (serialized === null) {
+    setSaveStatus("New game");
+    return false;
+  }
+
+  let parsedData;
+  try {
+    parsedData = JSON.parse(serialized);
+  } catch (error) {
+    console.error("Saved game data is not valid JSON.", error);
+    setSaveStatus("Invalid save — new game");
+    return false;
+  }
+
+  const normalized = normalizeSaveData(parsedData);
+  if (!normalized) {
+    setSaveStatus("Invalid save — new game");
+    return false;
+  }
+
+  Object.assign(player, normalized.player);
+  player.x = normalized.world.x;
+  player.y = normalized.world.y;
+  for (const [itemId, quantity] of Object.entries(normalized.inventory)) {
+    inventory[itemId] = quantity;
+  }
+  for (const [questId, state] of Object.entries(normalized.quests)) {
+    Object.assign(questStates[questId], state);
+  }
+  activeMapKey = normalized.world.mapKey;
+  activeMap = maps[activeMapKey];
+  setSaveStatus("Loaded");
+  return true;
+}
+
+function startNewGame() {
+  if (!window.confirm("Start a new game and delete the saved progress? This cannot be undone.")) {
+    setSaveStatus("Reset cancelled");
+    return;
+  }
+
+  try {
+    window.localStorage.removeItem(SAVE_STORAGE_KEY);
+  } catch (error) {
+    console.error("Could not clear the saved game.", error);
+    setSaveStatus("Storage unavailable");
+    return;
+  }
+  saveSuppressed = true;
+  window.location.reload();
+}
+
 let nearbyNpc = null;
 let dialogueOpen = false;
 let dialogueNpc = null;
@@ -354,6 +581,7 @@ document.querySelectorAll("[data-placeholder]").forEach((button) => {
 document.querySelector("[data-menu=\"Quests\"]").addEventListener("click", renderQuestMenu);
 document.querySelector("[data-menu=\"Character\"]").addEventListener("click", renderCharacterMenu);
 document.querySelector("[data-menu=\"Inventory\"]").addEventListener("click", renderInventoryMenu);
+newGameButton.addEventListener("click", startNewGame);
 questAcceptButton.addEventListener("click", acceptWalkBeyondTown);
 questDeclineButton.addEventListener("click", declineWalkBeyondTown);
 basicAttackButton.addEventListener("click", playerBasicAttack);
@@ -471,6 +699,7 @@ function awardXp(amount) {
   if (levelsGained > 0) {
     showLevelUpNotification(levelsGained, hpIncrease, attackIncrease);
   }
+  saveProgress();
   return { startingLevel, levelsGained, finalLevel: player.level };
 }
 
@@ -537,6 +766,7 @@ function consumeHealingPotion() {
   const recoveredHp = Math.min(potion.healAmount, player.maxHp - player.hp);
   player.hp += recoveredHp;
   updateHpUI();
+  if (!battleOpen) saveProgress();
   return { used: true, recoveredHp, message: `Recovered ${recoveredHp} HP.` };
 }
 
@@ -652,6 +882,7 @@ function playerBasicAttack() {
     battlePotionButton.hidden = true;
     battleReturnButton.hidden = false;
     battleReturnButton.textContent = "Return to Exploration";
+    saveProgress();
     return;
   }
 
@@ -698,6 +929,7 @@ function endBattle() {
   updateBattlePotionButton();
   updateHpUI();
   updateNearbyNpc();
+  saveProgress();
 }
 
 function openDialogue() {
@@ -766,6 +998,7 @@ function acceptWalkBeyondTown() {
   dialogueMode = "questActive";
   updatePlayerProgressUI();
   renderQuestMenu();
+  saveProgress();
 }
 
 function declineWalkBeyondTown() {
@@ -783,6 +1016,7 @@ function completeWalkBeyondTown() {
   awardXp(quests.walkBeyondTown.xpReward);
   updatePlayerProgressUI();
   renderQuestMenu();
+  saveProgress();
 }
 
 function updateQuestObjectives(mapKey) {
@@ -865,11 +1099,17 @@ window.addEventListener("keyup", (event) => {
   const key = event.key.toLowerCase();
   keys.delete(key);
   suppressedKeys.delete(key);
+  if (!battleOpen && keys.size === 0 &&
+      ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+    saveProgress();
+  }
 });
 window.addEventListener("blur", () => {
   keys.clear();
   suppressedKeys.clear();
+  saveProgress();
 });
+window.addEventListener("pagehide", saveProgress);
 
 function isSolidAt(worldX, worldY) {
   const col = Math.floor(worldX / TILE);
@@ -909,6 +1149,7 @@ function checkMapTransition() {
       locationLabel.textContent = targetMap.name;
       coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
       updateQuestObjectives(exit.target);
+      saveProgress();
       return;
     }
   }
@@ -1067,6 +1308,8 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
-locationLabel.textContent = "Starting Meadow";
+loadProgress();
+locationLabel.textContent = activeMap.name;
+coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
 updatePlayerProgressUI();
 requestAnimationFrame(gameLoop);

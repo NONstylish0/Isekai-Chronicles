@@ -23,13 +23,15 @@ No build tools, packages, or internet connection are required.
 - Turn-based battles with Slime, Goblin, and Wild Wolf encounters
 - Weighted meadow encounter tables
 - Healing Potion inventory with monster drops and combat/out-of-combat use
+- Versioned local save data for player progress, inventory, quest state, and location
+- Confirmation-protected New Game / Reset option
 - Camera follows the player
 - Collision with trees, rocks, buildings, and world boundaries
 - Diagonal movement normalization
 
 ## Current limitations
 - Placeholder player sprite and procedural tile art
-- Inventory and player progress reset after a page reload; saving is not implemented
+- Saves use browser localStorage and are limited to the current browser profile
 - Keyboard controls only; mobile touch controls are planned
 
 ## Next milestone
