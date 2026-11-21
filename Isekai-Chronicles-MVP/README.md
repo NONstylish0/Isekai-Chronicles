@@ -22,14 +22,15 @@ No build tools, packages, or internet connection are required.
 - Tall-grass wild encounters in the Starting Meadow
 - Turn-based battles with Slime, Goblin, and Wild Wolf encounters
 - Weighted meadow encounter tables
+- Healing Potion inventory with monster drops and combat/out-of-combat use
 - Camera follows the player
 - Collision with trees, rocks, buildings, and world boundaries
 - Diagonal movement normalization
 
 ## Current limitations
 - Placeholder player sprite and procedural tile art
-- No inventory or saving yet
+- Inventory and player progress reset after a page reload; saving is not implemented
 - Keyboard controls only; mobile touch controls are planned
 
 ## Next milestone
-Add more encounter regions or expand monster and region progression.
+Expand monster, region, and item progression.

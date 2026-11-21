@@ -570,6 +570,25 @@ canvas {
 }
 .quest-entry strong { color: var(--text); }
 .quest-completed { border-color: #6e7f58; }
+.inventory-entry > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-quantity { color: var(--gold); font-weight: 800; }
+.item-use-button {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border: 1px solid #7b916c;
+  border-radius: 5px;
+  background: #294035;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 700;
+}
+.item-use-button:hover { border-color: var(--accent); background: #365441; }
+.inventory-message { min-height: 13px; color: var(--accent); }
 
 footer {
   height: 24px;

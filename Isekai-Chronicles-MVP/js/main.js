@@ -29,6 +29,7 @@ const slimeHpBar = document.querySelector("#slime-hp-bar");
 const battleScreen = document.querySelector("#battle-screen");
 const battleMessage = document.querySelector("#battle-message");
 const basicAttackButton = document.querySelector("#basic-attack-button");
+const battlePotionButton = document.querySelector("#battle-potion-button");
 const battleReturnButton = document.querySelector("#battle-return-button");
 const monsterName = document.querySelector("#monster-name");
 const monsterAvatar = document.querySelector("#monster-avatar");
@@ -52,6 +53,19 @@ const player = {
   attackDamage: 8
 };
 
+const itemDatabase = {
+  healingPotion: {
+    id: "healingPotion",
+    name: "Healing Potion",
+    description: "Restores 15 HP. Cannot raise HP above maximum.",
+    healAmount: 15
+  }
+};
+
+const inventory = {
+  healingPotion: 0
+};
+
 const keys = new Set();
 const suppressedKeys = new Set();
 let menuOpen = false;
@@ -71,6 +85,7 @@ let encounterCooldown = 0;
 let tallGrassDistance = 0;
 let currentMonster = null;
 let enemyHp = 18;
+let battleRewardsClaimed = false;
 
 const monsterDatabase = {
   slime: {
@@ -80,7 +95,8 @@ const monsterDatabase = {
     attackDamage: 5,
     xpReward: 25,
     goldReward: 10,
-    visual: "monster-slime"
+    visual: "monster-slime",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.3 }]
   },
   goblin: {
     id: "goblin",
@@ -89,7 +105,8 @@ const monsterDatabase = {
     attackDamage: 7,
     xpReward: 40,
     goldReward: 15,
-    visual: "monster-goblin"
+    visual: "monster-goblin",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.4 }]
   },
   wildWolf: {
     id: "wildWolf",
@@ -98,7 +115,8 @@ const monsterDatabase = {
     attackDamage: 8,
     xpReward: 35,
     goldReward: 12,
-    visual: "monster-wolf"
+    visual: "monster-wolf",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.35 }]
   }
 };
 
@@ -335,9 +353,11 @@ document.querySelectorAll("[data-placeholder]").forEach((button) => {
 
 document.querySelector("[data-menu=\"Quests\"]").addEventListener("click", renderQuestMenu);
 document.querySelector("[data-menu=\"Character\"]").addEventListener("click", renderCharacterMenu);
+document.querySelector("[data-menu=\"Inventory\"]").addEventListener("click", renderInventoryMenu);
 questAcceptButton.addEventListener("click", acceptWalkBeyondTown);
 questDeclineButton.addEventListener("click", declineWalkBeyondTown);
 basicAttackButton.addEventListener("click", playerBasicAttack);
+battlePotionButton.addEventListener("click", useBattlePotion);
 battleReturnButton.addEventListener("click", endBattle);
 
 function updateNearbyNpc() {
@@ -469,6 +489,88 @@ function renderCharacterMenu() {
     `</div>`;
 }
 
+function addItem(itemId, quantity) {
+  if (!itemDatabase[itemId] || !Number.isInteger(quantity) || quantity <= 0) return false;
+  inventory[itemId] = (inventory[itemId] || 0) + quantity;
+  updateBattlePotionButton();
+  return true;
+}
+
+function removeItem(itemId, quantity) {
+  if (!itemDatabase[itemId] || !Number.isInteger(quantity) || quantity <= 0) return false;
+  const currentQuantity = inventory[itemId] || 0;
+  if (currentQuantity < quantity) return false;
+  inventory[itemId] = currentQuantity - quantity;
+  updateBattlePotionButton();
+  return true;
+}
+
+function renderInventoryMenu() {
+  const potion = itemDatabase.healingPotion;
+  menuStatus.innerHTML =
+    "<strong>Inventory</strong>" +
+    `<div class="quest-entry inventory-entry">` +
+    `<div><strong>${potion.name}</strong><span class="item-quantity">×${inventory.healingPotion}</span></div>` +
+    `<p>${potion.description}</p>` +
+    `<button id="use-healing-potion-button" class="item-use-button" type="button">Use Healing Potion</button>` +
+    `<p id="inventory-message" class="inventory-message" aria-live="polite"></p>` +
+    `</div>`;
+  document.querySelector("#use-healing-potion-button").addEventListener("click", () => {
+    const result = consumeHealingPotion();
+    renderInventoryMenu();
+    document.querySelector("#inventory-message").textContent = result.message;
+  });
+}
+
+function consumeHealingPotion() {
+  if (inventory.healingPotion <= 0) {
+    return { used: false, message: "You don't have a Healing Potion." };
+  }
+  if (player.hp >= player.maxHp) {
+    return { used: false, message: "Your HP is already full." };
+  }
+  if (!removeItem("healingPotion", 1)) {
+    return { used: false, message: "You don't have a Healing Potion." };
+  }
+
+  const potion = itemDatabase.healingPotion;
+  const recoveredHp = Math.min(potion.healAmount, player.maxHp - player.hp);
+  player.hp += recoveredHp;
+  updateHpUI();
+  return { used: true, recoveredHp, message: `Recovered ${recoveredHp} HP.` };
+}
+
+function updateBattlePotionButton() {
+  battlePotionButton.textContent = `Use Potion (${inventory.healingPotion || 0})`;
+  battlePotionButton.disabled = enemyTurn || Boolean(battleOutcome);
+}
+
+function useBattlePotion() {
+  if (!battleOpen || enemyTurn || battleOutcome) return;
+  const result = consumeHealingPotion();
+  if (!result.used) {
+    battleMessage.textContent = result.message;
+    return;
+  }
+  enemyTurn = true;
+  basicAttackButton.disabled = true;
+  updateBattlePotionButton();
+  battleMessage.textContent = `You use a Healing Potion and recover ${result.recoveredHp} HP.`;
+  scheduleEnemyTurn();
+}
+
+function rollItemDrops(monster) {
+  const droppedItems = [];
+  for (const drop of monster.itemDrops || []) {
+    if (!itemDatabase[drop.itemId] || !Number.isFinite(drop.chance)) continue;
+    const chance = Math.max(0, Math.min(1, drop.chance));
+    if (Math.random() < chance && addItem(drop.itemId, 1)) {
+      droppedItems.push(itemDatabase[drop.itemId].name);
+    }
+  }
+  return droppedItems;
+}
+
 function getEnemyLabel(monster) {
   return monster.name.startsWith("Wild ") ? monster.name : `Wild ${monster.name}`;
 }
@@ -500,6 +602,7 @@ function startBattle(monsterId) {
   battleOpen = true;
   enemyTurn = false;
   battleOutcome = null;
+  battleRewardsClaimed = false;
   enemyHp = currentMonster.maxHp;
   tallGrassDistance = 0;
   keys.clear();
@@ -513,6 +616,8 @@ function startBattle(monsterId) {
   basicAttackButton.hidden = false;
   basicAttackButton.disabled = false;
   basicAttackButton.textContent = "Basic Attack";
+  battlePotionButton.hidden = false;
+  updateBattlePotionButton();
   battleReturnButton.hidden = true;
   updateHpUI();
   window.setTimeout(() => battleScreen.classList.remove("encounter-flash"), 180);
@@ -523,26 +628,38 @@ function playerBasicAttack() {
   if (!battleOpen || enemyTurn || battleOutcome) return;
   enemyTurn = true;
   basicAttackButton.disabled = true;
+  updateBattlePotionButton();
   enemyHp = Math.max(0, enemyHp - player.attackDamage);
   updateHpUI();
 
   if (enemyHp === 0) {
     battleOutcome = "victory";
     enemyTurn = false;
-    player.gold += currentMonster.goldReward;
-    awardXp(currentMonster.xpReward);
+    let droppedItems = [];
+    if (!battleRewardsClaimed) {
+      battleRewardsClaimed = true;
+      player.gold += currentMonster.goldReward;
+      awardXp(currentMonster.xpReward);
+      droppedItems = rollItemDrops(currentMonster);
+    }
     const enemyLabel = getEnemyLabel(currentMonster);
     battleMessage.textContent =
       `Victory! The ${enemyLabel} was defeated. ` +
-      `You gained ${currentMonster.goldReward} Gold and ${currentMonster.xpReward} XP.`;
+      `You gained ${currentMonster.goldReward} Gold and ${currentMonster.xpReward} XP.` +
+      (droppedItems.length ? ` Item drop: ${droppedItems.join(", ")}!` : "");
     updatePlayerProgressUI();
     basicAttackButton.hidden = true;
+    battlePotionButton.hidden = true;
     battleReturnButton.hidden = false;
     battleReturnButton.textContent = "Return to Exploration";
     return;
   }
 
   battleMessage.textContent = `You hit the ${getEnemyLabel(currentMonster)} for ${player.attackDamage} damage.`;
+  scheduleEnemyTurn();
+}
+
+function scheduleEnemyTurn() {
   window.setTimeout(() => {
     if (!battleOpen || battleOutcome) return;
     player.hp = Math.max(0, player.hp - currentMonster.attackDamage);
@@ -553,6 +670,7 @@ function playerBasicAttack() {
       enemyTurn = false;
       battleMessage.textContent = `Defeat! The ${getEnemyLabel(currentMonster)} defeated the Adventurer.`;
       basicAttackButton.hidden = true;
+      battlePotionButton.hidden = true;
       battleReturnButton.hidden = false;
       battleReturnButton.textContent = "Return to Exploration";
     } else {
@@ -560,6 +678,7 @@ function playerBasicAttack() {
         `The ${getEnemyLabel(currentMonster)} strikes back for ${currentMonster.attackDamage} damage. Your turn!`;
       enemyTurn = false;
       basicAttackButton.disabled = false;
+      updateBattlePotionButton();
     }
   }, 450);
 }
@@ -575,6 +694,8 @@ function endBattle() {
   tallGrassDistance = 0;
   battleScreen.hidden = true;
   basicAttackButton.disabled = false;
+  battlePotionButton.hidden = false;
+  updateBattlePotionButton();
   updateHpUI();
   updateNearbyNpc();
 }
