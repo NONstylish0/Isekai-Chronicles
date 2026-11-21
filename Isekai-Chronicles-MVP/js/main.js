@@ -20,6 +20,16 @@ const questAcceptButton = document.querySelector("#quest-accept");
 const questDeclineButton = document.querySelector("#quest-decline");
 const goldValue = document.querySelector("#gold-value");
 const xpValue = document.querySelector("#xp-value");
+const playerHpSummary = document.querySelector("#player-hp-summary");
+const playerHpBar = document.querySelector("#player-hp-bar");
+const battlePlayerHpSummary = document.querySelector("#battle-player-hp-summary");
+const battlePlayerHpBar = document.querySelector("#battle-player-hp-bar");
+const slimeHpSummary = document.querySelector("#slime-hp-summary");
+const slimeHpBar = document.querySelector("#slime-hp-bar");
+const battleScreen = document.querySelector("#battle-screen");
+const battleMessage = document.querySelector("#battle-message");
+const basicAttackButton = document.querySelector("#basic-attack-button");
+const battleReturnButton = document.querySelector("#battle-return-button");
 
 const TILE = 16;
 const PLAYER_SPEED = 90; // world pixels per second
@@ -31,13 +41,30 @@ const player = {
   height: 12,
   color: "#e8d7a4",
   gold: 0,
-  xp: 0
+  xp: 0,
+  hp: 30,
+  maxHp: 30
 };
 
 const keys = new Set();
 const suppressedKeys = new Set();
 let menuOpen = false;
 let transitionCooldown = 0;
+
+// Random encounter settings. Adjust these values in one place.
+const ENCOUNTER_PROBABILITY = 0.12;
+const ENCOUNTER_DISTANCE_THRESHOLD = 24;
+const ENCOUNTER_COOLDOWN_SECONDS = 2.5;
+const PLAYER_ATTACK_DAMAGE = 8;
+const SLIME_ATTACK_DAMAGE = 5;
+
+let battleOpen = false;
+let enemyTurn = false;
+let battleOutcome = null;
+let encounterCooldown = 0;
+let tallGrassDistance = 0;
+let slimeHp = 18;
+const SLIME_MAX_HP = 18;
 
 const MEADOW_COLS = 40;
 const MEADOW_ROWS = 28;
@@ -67,6 +94,13 @@ for (let y = 8; y <= 12; y++) {
 // Add a passable southern road leading into Fantasy Town.
 for (let y = 24; y <= 27; y++) {
   for (let x = 18; x <= 21; x++) meadowWorld[y][x] = "path";
+}
+
+// Designated meadow encounters. These tiles remain passable.
+for (let y = 14; y <= 20; y++) {
+  for (let x = 25; x <= 34; x++) {
+    if (meadowWorld[y][x] === "grass") meadowWorld[y][x] = "tallgrass";
+  }
 }
 
 const TOWN_COLS = 30;
@@ -217,6 +251,7 @@ let dialogueLine = 0;
 let dialogueMode = "normal";
 
 function setMenuOpen(open) {
+  if (battleOpen) return;
   if (dialogueOpen) return;
   menuOpen = open;
   mainMenu.hidden = !open;
@@ -240,6 +275,8 @@ document.querySelectorAll("[data-placeholder]").forEach((button) => {
 document.querySelector("[data-menu=\"Quests\"]").addEventListener("click", renderQuestMenu);
 questAcceptButton.addEventListener("click", acceptWalkBeyondTown);
 questDeclineButton.addEventListener("click", declineWalkBeyondTown);
+basicAttackButton.addEventListener("click", playerBasicAttack);
+battleReturnButton.addEventListener("click", endBattle);
 
 function updateNearbyNpc() {
   nearbyNpc = null;
@@ -266,6 +303,7 @@ function updateNearbyNpc() {
 function updatePlayerProgressUI() {
   goldValue.textContent = String(player.gold);
   xpValue.textContent = String(player.xp);
+  updateHpUI();
 
   const objectiveTitle = document.querySelector(".objective-card strong");
   const objectiveText = document.querySelector(".objective-card p");
@@ -308,6 +346,93 @@ function renderQuestMenu() {
   }
 
   menuStatus.innerHTML = content;
+}
+
+function updateHpUI() {
+  const playerPercent = `${Math.max(0, player.hp / player.maxHp * 100)}%`;
+  playerHpSummary.textContent = `${player.hp} / ${player.maxHp}`;
+  playerHpBar.style.width = playerPercent;
+  battlePlayerHpSummary.textContent = `${player.hp} / ${player.maxHp}`;
+  battlePlayerHpBar.style.width = playerPercent;
+
+  const slimePercent = `${Math.max(0, slimeHp / SLIME_MAX_HP * 100)}%`;
+  slimeHpSummary.textContent = `${slimeHp} / ${SLIME_MAX_HP}`;
+  slimeHpBar.style.width = slimePercent;
+}
+
+function startBattle() {
+  if (battleOpen || menuOpen || dialogueOpen) return;
+  battleOpen = true;
+  enemyTurn = false;
+  battleOutcome = null;
+  slimeHp = SLIME_MAX_HP;
+  tallGrassDistance = 0;
+  keys.clear();
+  battleScreen.hidden = false;
+  battleScreen.classList.add("encounter-flash");
+  battleMessage.textContent = "A wild Slime appeared!";
+  basicAttackButton.hidden = false;
+  basicAttackButton.disabled = false;
+  basicAttackButton.textContent = "Basic Attack";
+  battleReturnButton.hidden = true;
+  updateHpUI();
+  window.setTimeout(() => battleScreen.classList.remove("encounter-flash"), 180);
+}
+
+function playerBasicAttack() {
+  if (!battleOpen || enemyTurn || battleOutcome) return;
+  enemyTurn = true;
+  basicAttackButton.disabled = true;
+  slimeHp = Math.max(0, slimeHp - PLAYER_ATTACK_DAMAGE);
+  updateHpUI();
+
+  if (slimeHp === 0) {
+    battleOutcome = "victory";
+    enemyTurn = false;
+    player.gold += 10;
+    player.xp += 25;
+    battleMessage.textContent = "Victory! The wild Slime was defeated. You gained 10 Gold and 25 XP.";
+    updatePlayerProgressUI();
+    basicAttackButton.hidden = true;
+    battleReturnButton.hidden = false;
+    battleReturnButton.textContent = "Return to Exploration";
+    return;
+  }
+
+  battleMessage.textContent = `You hit the Slime for ${PLAYER_ATTACK_DAMAGE} damage.`;
+  window.setTimeout(() => {
+    if (!battleOpen || battleOutcome) return;
+    player.hp = Math.max(0, player.hp - SLIME_ATTACK_DAMAGE);
+    updateHpUI();
+
+    if (player.hp === 0) {
+      battleOutcome = "defeat";
+      enemyTurn = false;
+      battleMessage.textContent = "Defeat! The Slime defeated the Adventurer.";
+      basicAttackButton.hidden = true;
+      battleReturnButton.hidden = false;
+      battleReturnButton.textContent = "Return to Exploration";
+    } else {
+      battleMessage.textContent = `The Slime strikes back for ${SLIME_ATTACK_DAMAGE} damage. Your turn!`;
+      enemyTurn = false;
+      basicAttackButton.disabled = false;
+    }
+  }, 450);
+}
+
+function endBattle() {
+  if (!battleOpen || !battleOutcome) return;
+  if (battleOutcome === "defeat") player.hp = player.maxHp;
+  battleOpen = false;
+  enemyTurn = false;
+  battleOutcome = null;
+  keys.clear();
+  encounterCooldown = ENCOUNTER_COOLDOWN_SECONDS;
+  tallGrassDistance = 0;
+  battleScreen.hidden = true;
+  basicAttackButton.disabled = false;
+  updateHpUI();
+  updateNearbyNpc();
 }
 
 function openDialogue() {
@@ -442,6 +567,10 @@ function closeDialogue() {
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
+  if (battleOpen) {
+    event.preventDefault();
+    return;
+  }
   if (key === "escape" || key === "m") {
     event.preventDefault();
     if (event.repeat) return;
@@ -496,6 +625,7 @@ function canOccupy(x, y) {
 }
 
 function checkMapTransition() {
+  if (battleOpen) return;
   if (transitionCooldown > 0) return;
   const col = Math.floor(player.x / TILE);
   const row = Math.floor(player.y / TILE);
@@ -523,10 +653,13 @@ function update(dt) {
   if (transitionCooldown > 0) {
     transitionCooldown = Math.max(0, transitionCooldown - dt);
   }
+  if (encounterCooldown > 0) {
+    encounterCooldown = Math.max(0, encounterCooldown - dt);
+  }
 
   let dx = 0;
   let dy = 0;
-  if (!menuOpen && !dialogueOpen) {
+  if (!menuOpen && !dialogueOpen && !battleOpen) {
     if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
     if (keys.has("d") || keys.has("arrowright")) dx += 1;
     if (keys.has("w") || keys.has("arrowup")) dy -= 1;
@@ -543,11 +676,30 @@ function update(dt) {
   const stepX = dx * PLAYER_SPEED * dt;
   const stepY = dy * PLAYER_SPEED * dt;
 
+  const previousX = player.x;
+  const previousY = player.y;
+
   // Separate axis checks allow sliding along walls and trees.
   if (canOccupy(player.x + stepX, player.y)) player.x += stepX;
   if (canOccupy(player.x, player.y + stepY)) player.y += stepY;
 
   checkMapTransition();
+  if (!battleOpen && activeMapKey === "meadow" && !menuOpen && !dialogueOpen) {
+    const moved = Math.hypot(player.x - previousX, player.y - previousY);
+    const col = Math.floor(player.x / TILE);
+    const row = Math.floor(player.y / TILE);
+    const tile = activeMap.world[row] ? activeMap.world[row][col] : null;
+
+    if (tile === "tallgrass" && moved > 0) {
+      tallGrassDistance += moved;
+      if (tallGrassDistance >= ENCOUNTER_DISTANCE_THRESHOLD && encounterCooldown === 0) {
+        tallGrassDistance = 0;
+        if (Math.random() < ENCOUNTER_PROBABILITY) startBattle();
+      }
+    } else {
+      tallGrassDistance = 0;
+    }
+  }
   updateNearbyNpc();
   coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
 }
@@ -557,6 +709,15 @@ function drawTile(type, x, y) {
     ctx.fillStyle = "#79a85a"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#86b665"; ctx.fillRect(x + 3, y + 4, 2, 2);
     ctx.fillRect(x + 11, y + 10, 2, 2);
+  } else if (type === "tallgrass") {
+    ctx.fillStyle = "#557d43"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#87ad55";
+    ctx.fillRect(x + 2, y + 10, 2, 6);
+    ctx.fillRect(x + 6, y + 7, 2, 9);
+    ctx.fillRect(x + 10, y + 9, 2, 7);
+    ctx.fillStyle = "#3f7042";
+    ctx.fillRect(x + 4, y + 12, 2, 4);
+    ctx.fillRect(x + 12, y + 6, 2, 10);
   } else if (type === "path") {
     ctx.fillStyle = "#b6a878"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#c6b98b"; ctx.fillRect(x + 2, y + 3, 3, 2);

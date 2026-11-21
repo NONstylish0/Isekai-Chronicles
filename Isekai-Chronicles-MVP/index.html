@@ -44,6 +44,12 @@
           <span><span class="eyebrow">XP</span><strong id="xp-value">0</strong></span>
         </section>
 
+        <section class="hp-card">
+          <span class="eyebrow">ADVENTURER HP</span>
+          <strong id="player-hp-summary">30 / 30</strong>
+          <div class="hp-track"><span id="player-hp-bar"></span></div>
+        </section>
+
         <section class="objective-card">
           <span class="eyebrow">CURRENT OBJECTIVE</span>
           <strong>Explore your surroundings</strong>
@@ -63,6 +69,38 @@
         <div class="canvas-wrap">
           <canvas id="game" width="320" height="180" aria-label="Top-down game world"></canvas>
           <div id="interaction-hint" class="interaction-hint" hidden></div>
+
+          <section id="battle-screen" class="battle-screen" aria-label="Turn-based battle" hidden>
+            <div class="battle-field">
+              <div class="combatant enemy-combatant">
+                <div class="slime-avatar" aria-label="Wild Slime">
+                  <span></span>
+                </div>
+                <strong>Wild Slime</strong>
+                <div class="battle-hp">
+                  <span id="slime-hp-summary">18 / 18</span>
+                  <div class="hp-track slime-hp-track"><span id="slime-hp-bar"></span></div>
+                </div>
+              </div>
+
+              <div class="combatant player-combatant">
+                <div class="battle-player-avatar">A</div>
+                <strong>Adventurer</strong>
+                <div class="battle-hp">
+                  <span id="battle-player-hp-summary">30 / 30</span>
+                  <div class="hp-track"><span id="battle-player-hp-bar"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="battle-console">
+              <p id="battle-message">A wild Slime appeared!</p>
+              <div class="battle-actions">
+                <button id="basic-attack-button" type="button">Basic Attack</button>
+                <button id="battle-return-button" type="button" hidden>Return to Meadow</button>
+              </div>
+            </div>
+          </section>
 
           <section id="dialogue-box" class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-name" hidden>
             <div class="dialogue-name-row">

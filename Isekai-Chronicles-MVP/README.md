@@ -17,14 +17,17 @@ No build tools, packages, or internet connection are required.
 - Three interactable town NPCs with reusable dialogue
 - Introductory quest tracking with Gold and XP rewards
 - Functional Quests menu
+- Tall-grass wild encounters in the Starting Meadow
+- Turn-based wild Slime battles
 - Camera follows the player
 - Collision with trees, rocks, buildings, and world boundaries
 - Diagonal movement normalization
 
 ## Current limitations
 - Placeholder player sprite and procedural tile art
-- No combat, inventory, or saving yet
+- No inventory or saving yet
 - Keyboard controls only; mobile touch controls are planned
+- Battle currently uses a first available Slime enemy only
 
 ## Next milestone
 Build quests and NPC quest state on top of the interaction system.
