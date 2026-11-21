@@ -15,13 +15,15 @@ No build tools, packages, or internet connection are required.
 - Placeholder Character, Inventory, Quests, Map, and Settings menu entries
 - Keyboard movement
 - Three interactable town NPCs with reusable dialogue
+- Introductory quest tracking with Gold and XP rewards
+- Functional Quests menu
 - Camera follows the player
 - Collision with trees, rocks, buildings, and world boundaries
 - Diagonal movement normalization
 
 ## Current limitations
 - Placeholder player sprite and procedural tile art
-- No quests, combat, inventory, or saving yet
+- No combat, inventory, or saving yet
 - Keyboard controls only; mobile touch controls are planned
 
 ## Next milestone

@@ -15,6 +15,11 @@ const dialogueBox = document.querySelector("#dialogue-box");
 const dialogueName = document.querySelector("#dialogue-name");
 const dialogueText = document.querySelector("#dialogue-text");
 const dialogueContinue = document.querySelector("#dialogue-continue");
+const dialogueChoices = document.querySelector("#dialogue-choices");
+const questAcceptButton = document.querySelector("#quest-accept");
+const questDeclineButton = document.querySelector("#quest-decline");
+const goldValue = document.querySelector("#gold-value");
+const xpValue = document.querySelector("#xp-value");
 
 const TILE = 16;
 const PLAYER_SPEED = 90; // world pixels per second
@@ -24,7 +29,9 @@ const player = {
   y: 10 * TILE + TILE / 2,
   width: 10,
   height: 12,
-  color: "#e8d7a4"
+  color: "#e8d7a4",
+  gold: 0,
+  xp: 0
 };
 
 const keys = new Set();
@@ -179,10 +186,35 @@ const townNpcs = [
   }
 ];
 
+const quests = {
+  walkBeyondTown: {
+    id: "walkBeyondTown",
+    name: "A Walk Beyond Town",
+    giver: "Mira",
+    description: "Mira asks the adventurer to visit the nearby meadow and return to her.",
+    objectives: [
+      "Visit the Starting Meadow.",
+      "Return to Mira in Fantasy Town.",
+      "Speak to Mira to complete the quest."
+    ],
+    goldReward: 25,
+    xpReward: 50
+  }
+};
+
+const questStates = {
+  walkBeyondTown: {
+    status: "available",
+    stage: 0,
+    rewardsClaimed: false
+  }
+};
+
 let nearbyNpc = null;
 let dialogueOpen = false;
 let dialogueNpc = null;
 let dialogueLine = 0;
+let dialogueMode = "normal";
 
 function setMenuOpen(open) {
   if (dialogueOpen) return;
@@ -204,6 +236,10 @@ document.querySelectorAll("[data-placeholder]").forEach((button) => {
     menuStatus.textContent = `${button.dataset.placeholder} is coming in a future milestone.`;
   });
 });
+
+document.querySelector("[data-menu=\"Quests\"]").addEventListener("click", renderQuestMenu);
+questAcceptButton.addEventListener("click", acceptWalkBeyondTown);
+questDeclineButton.addEventListener("click", declineWalkBeyondTown);
 
 function updateNearbyNpc() {
   nearbyNpc = null;
@@ -227,6 +263,53 @@ function updateNearbyNpc() {
   if (nearbyNpc) interactionHint.textContent = `Press E to talk to ${nearbyNpc.name}`;
 }
 
+function updatePlayerProgressUI() {
+  goldValue.textContent = String(player.gold);
+  xpValue.textContent = String(player.xp);
+
+  const objectiveTitle = document.querySelector(".objective-card strong");
+  const objectiveText = document.querySelector(".objective-card p");
+  const questState = questStates.walkBeyondTown;
+
+  if (questState.status === "active") {
+    objectiveTitle.textContent = quests.walkBeyondTown.name;
+    objectiveText.textContent = quests.walkBeyondTown.objectives[questState.stage];
+  } else if (questState.status === "completed") {
+    objectiveTitle.textContent = "Quest completed";
+    objectiveText.textContent = `${quests.walkBeyondTown.name} — 25 Gold · 50 XP`;
+  } else {
+    objectiveTitle.textContent = "Explore your surroundings";
+    objectiveText.textContent = "Find your way through the meadow and town.";
+  }
+}
+
+function renderQuestMenu() {
+  const activeQuests = Object.values(quests).filter((quest) => questStates[quest.id].status === "active");
+  const completedQuests = Object.values(quests).filter((quest) => questStates[quest.id].status === "completed");
+
+  let content = "";
+  if (activeQuests.length === 0) {
+    content += "<p>No active quests.</p>";
+  } else {
+    content += "<strong>Active Quests</strong>";
+    for (const quest of activeQuests) {
+      const state = questStates[quest.id];
+      content += `<div class="quest-entry"><strong>${quest.name}</strong><p>${quest.description}</p><p><b>Objective:</b> ${quest.objectives[state.stage]}</p><p><b>Rewards:</b> ${quest.goldReward} Gold · ${quest.xpReward} XP</p></div>`;
+    }
+  }
+
+  content += "<strong>Completed Quests</strong>";
+  if (completedQuests.length === 0) {
+    content += "<p>None completed yet.</p>";
+  } else {
+    for (const quest of completedQuests) {
+      content += `<div class="quest-entry quest-completed"><strong>${quest.name}</strong><p>${quest.description}</p><p><b>Completed:</b> ${quest.goldReward} Gold · ${quest.xpReward} XP received</p></div>`;
+    }
+  }
+
+  menuStatus.innerHTML = content;
+}
+
 function openDialogue() {
   updateNearbyNpc();
   if (!nearbyNpc) return;
@@ -236,13 +319,106 @@ function openDialogue() {
   keys.clear();
   interactionHint.hidden = true;
   dialogueName.textContent = dialogueNpc.name;
+
+  if (dialogueNpc.name === "Mira") {
+    const questState = questStates.walkBeyondTown;
+    if (questState.status === "available") {
+      dialogueMode = "questOffer";
+      dialogueText.textContent = "A Walk Beyond Town — will you visit the Starting Meadow and return to me?";
+      dialogueContinue.textContent = "Choose an answer";
+      dialogueChoices.hidden = false;
+      dialogueBox.hidden = false;
+      return;
+    }
+    if (questState.status === "active") {
+      if (questState.stage === 2) {
+        dialogueMode = "questComplete";
+        dialogueText.textContent = "You returned safely. Thank you for making the journey.";
+        dialogueContinue.textContent = "Press E to receive 25 Gold and 50 XP";
+      } else if (questState.stage === 1) {
+        dialogueMode = "questActive";
+        dialogueText.textContent = "The meadow is behind you now. Do not forget to return to me.";
+        dialogueContinue.textContent = "Press E to close";
+      } else {
+        dialogueMode = "questActive";
+        dialogueText.textContent = "Leave town and visit the Starting Meadow, then come back to me.";
+        dialogueContinue.textContent = "Press E to close";
+      }
+      dialogueChoices.hidden = true;
+      dialogueBox.hidden = false;
+      return;
+    }
+    if (questState.status === "completed") {
+      dialogueMode = "questCompleted";
+      dialogueText.textContent = "The Walk Beyond Town is complete. Thank you for helping me.";
+      dialogueContinue.textContent = "Press E to close";
+      dialogueChoices.hidden = true;
+      dialogueBox.hidden = false;
+      return;
+    }
+  }
+
+  dialogueMode = "normal";
+  dialogueChoices.hidden = true;
   dialogueText.textContent = dialogueNpc.dialogue[dialogueLine];
   dialogueContinue.textContent = dialogueNpc.dialogue.length > 1 ? "Press E to continue" : "Press E to close";
   dialogueBox.hidden = false;
 }
 
+function acceptWalkBeyondTown() {
+  const questState = questStates.walkBeyondTown;
+  if (questState.status !== "available") return;
+  questState.status = "active";
+  questState.stage = 0;
+  dialogueChoices.hidden = true;
+  dialogueText.textContent = "Quest accepted: visit the Starting Meadow, then return to me.";
+  dialogueContinue.textContent = "Press E to close";
+  dialogueMode = "questActive";
+  updatePlayerProgressUI();
+  renderQuestMenu();
+}
+
+function declineWalkBeyondTown() {
+  questStates.walkBeyondTown.status = "available";
+  closeDialogue();
+}
+
+function completeWalkBeyondTown() {
+  const questState = questStates.walkBeyondTown;
+  if (questState.status !== "active" || questState.rewardsClaimed) return;
+  if (questState.stage !== 2) return;
+  questState.status = "completed";
+  questState.rewardsClaimed = true;
+  player.gold += quests.walkBeyondTown.goldReward;
+  player.xp += quests.walkBeyondTown.xpReward;
+  updatePlayerProgressUI();
+  renderQuestMenu();
+}
+
+function updateQuestObjectives(mapKey) {
+  const questState = questStates.walkBeyondTown;
+  if (questState.status !== "active") return;
+
+  if (mapKey === "meadow" && questState.stage === 0) {
+    questState.stage = 1;
+  } else if (mapKey === "town" && questState.stage === 1) {
+    questState.stage = 2;
+  }
+  updatePlayerProgressUI();
+}
+
 function advanceDialogue() {
   if (!dialogueNpc) return;
+  if (dialogueMode === "questOffer") return;
+  if (dialogueMode === "questComplete") {
+    completeWalkBeyondTown();
+    closeDialogue();
+    return;
+  }
+  if (dialogueMode === "questActive" || dialogueMode === "questCompleted") {
+    closeDialogue();
+    return;
+  }
   if (dialogueLine < dialogueNpc.dialogue.length - 1) {
     dialogueLine += 1;
     dialogueText.textContent = dialogueNpc.dialogue[dialogueLine];
@@ -257,8 +433,10 @@ function closeDialogue() {
   dialogueOpen = false;
   dialogueNpc = null;
   dialogueLine = 0;
+  dialogueMode = "normal";
   keys.clear();
   dialogueBox.hidden = true;
+  dialogueChoices.hidden = true;
   updateNearbyNpc();
 }
 
@@ -335,6 +513,7 @@ function checkMapTransition() {
       player.y = exit.spawn.y;
       locationLabel.textContent = targetMap.name;
       coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
+      updateQuestObjectives(exit.target);
       return;
     }
   }
@@ -463,4 +642,5 @@ function gameLoop(timestamp) {
 }
 
 locationLabel.textContent = "Starting Meadow";
+updatePlayerProgressUI();
 requestAnimationFrame(gameLoop);

@@ -39,6 +39,11 @@
           </div>
         </section>
 
+        <section class="progress-card">
+          <span><span class="eyebrow">GOLD</span><strong id="gold-value">0</strong></span>
+          <span><span class="eyebrow">XP</span><strong id="xp-value">0</strong></span>
+        </section>
+
         <section class="objective-card">
           <span class="eyebrow">CURRENT OBJECTIVE</span>
           <strong>Explore your surroundings</strong>
@@ -66,6 +71,10 @@
             </div>
             <p id="dialogue-text"></p>
             <span id="dialogue-continue" class="dialogue-continue">Press E to continue</span>
+            <div id="dialogue-choices" class="dialogue-choices" hidden>
+              <button id="quest-accept" type="button">Accept</button>
+              <button id="quest-decline" type="button">Decline</button>
+            </div>
           </section>
 
           <aside id="main-menu" class="main-menu" aria-label="Main menu" hidden>
@@ -76,11 +85,11 @@
             <nav class="menu-list">
               <button type="button" data-placeholder="Character">Character</button>
               <button type="button" data-placeholder="Inventory">Inventory</button>
-              <button type="button" data-placeholder="Quests">Quests</button>
+              <button type="button" data-menu="Quests">Quests</button>
               <button type="button" data-placeholder="Map">Map</button>
               <button type="button" data-placeholder="Settings">Settings</button>
             </nav>
-            <p id="menu-status" class="menu-status">Placeholder menu</p>
+            <div id="menu-status" class="menu-status">Placeholder menu</div>
           </aside>
         </div>
 
