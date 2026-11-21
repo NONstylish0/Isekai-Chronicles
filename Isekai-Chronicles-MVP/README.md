@@ -18,7 +18,8 @@ No build tools, packages, or internet connection are required.
 - Introductory quest tracking with Gold and XP rewards
 - Functional Quests menu
 - Tall-grass wild encounters in the Starting Meadow
-- Turn-based wild Slime battles
+- Turn-based battles with Slime, Goblin, and Wild Wolf encounters
+- Weighted meadow encounter tables
 - Camera follows the player
 - Collision with trees, rocks, buildings, and world boundaries
 - Diagonal movement normalization
@@ -27,7 +28,6 @@ No build tools, packages, or internet connection are required.
 - Placeholder player sprite and procedural tile art
 - No inventory or saving yet
 - Keyboard controls only; mobile touch controls are planned
-- Battle currently uses a first available Slime enemy only
 
 ## Next milestone
-Build quests and NPC quest state on top of the interaction system.
+Add more encounter regions or expand monster and region progression.

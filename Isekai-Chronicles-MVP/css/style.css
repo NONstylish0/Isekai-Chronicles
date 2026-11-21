@@ -383,7 +383,7 @@ canvas {
 }
 .enemy-combatant { top: 22px; right: 55px; }
 .player-combatant { left: 55px; bottom: 18px; }
-.slime-avatar,
+.monster-avatar,
 .battle-player-avatar {
   width: 54px;
   height: 46px;
@@ -397,13 +397,35 @@ canvas {
   font-weight: 900;
   box-shadow: 0 7px 12px rgba(0, 0, 0, 0.28);
 }
-.slime-avatar span {
+.monster-avatar span {
   width: 7px;
   height: 7px;
   margin-bottom: 12px;
   border-radius: 50%;
   background: #2e5a42;
   box-shadow: 15px 0 #2e5a42;
+}
+.monster-avatar.monster-goblin {
+  height: 50px;
+  border-radius: 45% 45% 35% 35%;
+  background: #7e9a58;
+  transform: rotate(-2deg);
+}
+.monster-avatar.monster-goblin span {
+  background: #5f3a2f;
+  box-shadow: 18px 0 #5f3a2f;
+}
+.monster-avatar.monster-wolf {
+  width: 62px;
+  height: 42px;
+  border-radius: 38% 38% 28% 28%;
+  background: #9d9a84;
+  transform: skew(-4deg);
+}
+.monster-avatar.monster-wolf span {
+  margin-bottom: 10px;
+  background: #4e4d45;
+  box-shadow: 20px 0 #4e4d45;
 }
 .battle-player-avatar {
   place-items: center;

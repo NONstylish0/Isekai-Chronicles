@@ -30,6 +30,8 @@ const battleScreen = document.querySelector("#battle-screen");
 const battleMessage = document.querySelector("#battle-message");
 const basicAttackButton = document.querySelector("#basic-attack-button");
 const battleReturnButton = document.querySelector("#battle-return-button");
+const monsterName = document.querySelector("#monster-name");
+const monsterAvatar = document.querySelector("#monster-avatar");
 
 const TILE = 16;
 const PLAYER_SPEED = 90; // world pixels per second
@@ -56,15 +58,69 @@ const ENCOUNTER_PROBABILITY = 0.12;
 const ENCOUNTER_DISTANCE_THRESHOLD = 24;
 const ENCOUNTER_COOLDOWN_SECONDS = 2.5;
 const PLAYER_ATTACK_DAMAGE = 8;
-const SLIME_ATTACK_DAMAGE = 5;
 
 let battleOpen = false;
 let enemyTurn = false;
 let battleOutcome = null;
 let encounterCooldown = 0;
 let tallGrassDistance = 0;
-let slimeHp = 18;
-const SLIME_MAX_HP = 18;
+let currentMonster = null;
+let enemyHp = 18;
+
+const monsterDatabase = {
+  slime: {
+    id: "slime",
+    name: "Slime",
+    maxHp: 18,
+    attackDamage: 5,
+    xpReward: 25,
+    goldReward: 10,
+    visual: "monster-slime"
+  },
+  goblin: {
+    id: "goblin",
+    name: "Goblin",
+    maxHp: 28,
+    attackDamage: 7,
+    xpReward: 40,
+    goldReward: 15,
+    visual: "monster-goblin"
+  },
+  wildWolf: {
+    id: "wildWolf",
+    name: "Wild Wolf",
+    maxHp: 24,
+    attackDamage: 8,
+    xpReward: 35,
+    goldReward: 12,
+    visual: "monster-wolf"
+  }
+};
+
+const encounterTables = {
+  startingMeadow: [
+    { monsterId: "slime", weight: 60 },
+    { monsterId: "goblin", weight: 25 },
+    { monsterId: "wildWolf", weight: 15 }
+  ]
+};
+
+function selectEncounterMonster(table) {
+  const validEntries = table.filter((entry) =>
+    Number.isFinite(entry.weight) &&
+    entry.weight > 0 &&
+    monsterDatabase[entry.monsterId]
+  );
+  const totalWeight = validEntries.reduce((total, entry) => total + entry.weight, 0);
+  if (totalWeight <= 0) return monsterDatabase.slime;
+
+  let roll = Math.random() * totalWeight;
+  for (const entry of validEntries) {
+    roll -= entry.weight;
+    if (roll < 0) return monsterDatabase[entry.monsterId];
+  }
+  return monsterDatabase[validEntries[validEntries.length - 1].monsterId];
+}
 
 const MEADOW_COLS = 40;
 const MEADOW_ROWS = 28;
@@ -348,6 +404,10 @@ function renderQuestMenu() {
   menuStatus.innerHTML = content;
 }
 
+function getEnemyLabel(monster) {
+  return monster.name.startsWith("Wild ") ? monster.name : `Wild ${monster.name}`;
+}
+
 function updateHpUI() {
   const playerPercent = `${Math.max(0, player.hp / player.maxHp * 100)}%`;
   playerHpSummary.textContent = `${player.hp} / ${player.maxHp}`;
@@ -355,22 +415,36 @@ function updateHpUI() {
   battlePlayerHpSummary.textContent = `${player.hp} / ${player.maxHp}`;
   battlePlayerHpBar.style.width = playerPercent;
 
-  const slimePercent = `${Math.max(0, slimeHp / SLIME_MAX_HP * 100)}%`;
-  slimeHpSummary.textContent = `${slimeHp} / ${SLIME_MAX_HP}`;
-  slimeHpBar.style.width = slimePercent;
+  if (!currentMonster) {
+    const monsterPercent = `${Math.max(0, enemyHp / 18 * 100)}%`;
+    slimeHpSummary.textContent = `${enemyHp} / 18`;
+    slimeHpBar.style.width = monsterPercent;
+    return;
+  }
+  const monsterPercent = `${Math.max(0, enemyHp / currentMonster.maxHp * 100)}%`;
+  slimeHpSummary.textContent = `${enemyHp} / ${currentMonster.maxHp}`;
+  slimeHpBar.style.width = monsterPercent;
 }
 
-function startBattle() {
+function startBattle(monsterId) {
   if (battleOpen || menuOpen || dialogueOpen) return;
+  currentMonster = monsterId
+    ? monsterDatabase[monsterId]
+    : selectEncounterMonster(encounterTables.startingMeadow);
+  if (!currentMonster) currentMonster = monsterDatabase.slime;
   battleOpen = true;
   enemyTurn = false;
   battleOutcome = null;
-  slimeHp = SLIME_MAX_HP;
+  enemyHp = currentMonster.maxHp;
   tallGrassDistance = 0;
   keys.clear();
   battleScreen.hidden = false;
   battleScreen.classList.add("encounter-flash");
-  battleMessage.textContent = "A wild Slime appeared!";
+  const enemyLabel = getEnemyLabel(currentMonster);
+  monsterName.textContent = enemyLabel;
+  monsterAvatar.className = `monster-avatar ${currentMonster.visual}`;
+  monsterAvatar.setAttribute("aria-label", enemyLabel);
+  battleMessage.textContent = `A ${enemyLabel} appeared!`;
   basicAttackButton.hidden = false;
   basicAttackButton.disabled = false;
   basicAttackButton.textContent = "Basic Attack";
@@ -380,18 +454,22 @@ function startBattle() {
 }
 
 function playerBasicAttack() {
+  if (!currentMonster) return;
   if (!battleOpen || enemyTurn || battleOutcome) return;
   enemyTurn = true;
   basicAttackButton.disabled = true;
-  slimeHp = Math.max(0, slimeHp - PLAYER_ATTACK_DAMAGE);
+  enemyHp = Math.max(0, enemyHp - PLAYER_ATTACK_DAMAGE);
   updateHpUI();
 
-  if (slimeHp === 0) {
+  if (enemyHp === 0) {
     battleOutcome = "victory";
     enemyTurn = false;
-    player.gold += 10;
-    player.xp += 25;
-    battleMessage.textContent = "Victory! The wild Slime was defeated. You gained 10 Gold and 25 XP.";
+    player.gold += currentMonster.goldReward;
+    player.xp += currentMonster.xpReward;
+    const enemyLabel = getEnemyLabel(currentMonster);
+    battleMessage.textContent =
+      `Victory! The ${enemyLabel} was defeated. ` +
+      `You gained ${currentMonster.goldReward} Gold and ${currentMonster.xpReward} XP.`;
     updatePlayerProgressUI();
     basicAttackButton.hidden = true;
     battleReturnButton.hidden = false;
@@ -399,21 +477,22 @@ function playerBasicAttack() {
     return;
   }
 
-  battleMessage.textContent = `You hit the Slime for ${PLAYER_ATTACK_DAMAGE} damage.`;
+  battleMessage.textContent = `You hit the ${getEnemyLabel(currentMonster)} for ${PLAYER_ATTACK_DAMAGE} damage.`;
   window.setTimeout(() => {
     if (!battleOpen || battleOutcome) return;
-    player.hp = Math.max(0, player.hp - SLIME_ATTACK_DAMAGE);
+    player.hp = Math.max(0, player.hp - currentMonster.attackDamage);
     updateHpUI();
 
     if (player.hp === 0) {
       battleOutcome = "defeat";
       enemyTurn = false;
-      battleMessage.textContent = "Defeat! The Slime defeated the Adventurer.";
+      battleMessage.textContent = `Defeat! The ${getEnemyLabel(currentMonster)} defeated the Adventurer.`;
       basicAttackButton.hidden = true;
       battleReturnButton.hidden = false;
       battleReturnButton.textContent = "Return to Exploration";
     } else {
-      battleMessage.textContent = `The Slime strikes back for ${SLIME_ATTACK_DAMAGE} damage. Your turn!`;
+      battleMessage.textContent =
+        `The ${getEnemyLabel(currentMonster)} strikes back for ${currentMonster.attackDamage} damage. Your turn!`;
       enemyTurn = false;
       basicAttackButton.disabled = false;
     }
