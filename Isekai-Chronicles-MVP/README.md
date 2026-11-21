@@ -1,0 +1,23 @@
+# Isekai Chronicles — MVP Prototype 0.1
+
+## Run it
+1. Extract this folder.
+2. Open `index.html` in a modern browser.
+3. Use WASD or the arrow keys to move.
+
+No build tools, packages, or internet connection are required.
+
+## Current features
+- Top-down pixel-style meadow
+- Keyboard movement
+- Camera follows the player
+- Collision with trees, rocks, and world boundaries
+- Diagonal movement normalization
+
+## Current limitations
+- Placeholder player sprite and procedural tile art
+- No NPCs, quests, combat, inventory, or saving yet
+- Keyboard controls only; mobile touch controls are planned
+
+## Next milestone
+Add a town map, interactable NPCs, and a simple interaction system.

@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+:root {
+  color-scheme: dark;
+  --bg: #101611;
+  --panel: #1b281e;
+  --panel-2: #243329;
+  --text: #e8eadb;
+  --muted: #a7b39d;
+  --accent: #c9d98b;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: radial-gradient(ellipse at top, #293b2c, var(--bg) 70%);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+.game-shell { width: min(960px, 100%); }
+.topbar {
+  display: flex; justify-content: space-between; align-items: end;
+  gap: 16px; margin-bottom: 14px;
+}
+h1 { margin: 2px 0 0; font-size: clamp(24px, 4vw, 36px); letter-spacing: .02em; }
+.eyebrow { margin: 0; color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .16em; }
+.status { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+.game-frame {
+  padding: 12px; border: 1px solid #52654b; border-radius: 12px;
+  background: #0b100c; box-shadow: 0 18px 55px #0008;
+}
+canvas {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  background: #79a85a; border-radius: 4px;
+}
+.help {
+  display: flex; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px; padding: 10px 2px 0; color: var(--muted); font-size: 12px;
+}
+kbd {
+  display: inline-block; min-width: 20px; margin-right: 3px; padding: 2px 5px;
+  border: 1px solid #60715b; border-radius: 4px; color: var(--text);
+  background: var(--panel-2); text-align: center; font: inherit;
+}
+.bottom-panel {
+  display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 12px; margin-top: 12px;
+}
+.player-card, .objective, .controls-note {
+  min-width: 0; padding: 14px; border: 1px solid #354638;
+  border-radius: 10px; background: var(--panel);
+}
+.player-card { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 38px; height: 38px; display: grid; place-items: center;
+  background: #b8c979; color: #1b281e; font-weight: 900;
+  border: 3px solid #e2e7b8; border-radius: 5px;
+}
+.player-card p, .objective p, .controls-note p {
+  margin: 4px 0 0; color: var(--muted); font-size: 12px;
+}
+.objective strong { display: block; margin-top: 5px; font-size: 14px; }
+.controls-note p { line-height: 1.5; }
+footer { margin-top: 12px; color: #788574; text-align: center; font-size: 11px; }
+@media (max-width: 650px) {
+  body { padding: 12px; }
+  .topbar { align-items: start; flex-direction: column; }
+  .bottom-panel { grid-template-columns: 1fr; }
+  .status { width: 100%; justify-content: space-between; }
+}
