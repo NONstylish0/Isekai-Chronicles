@@ -57,6 +57,16 @@
 
         <div class="canvas-wrap">
           <canvas id="game" width="320" height="180" aria-label="Top-down game world"></canvas>
+          <div id="interaction-hint" class="interaction-hint" hidden></div>
+
+          <section id="dialogue-box" class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-name" hidden>
+            <div class="dialogue-name-row">
+              <span class="eyebrow">TOWN RESIDENT</span>
+              <strong id="dialogue-name"></strong>
+            </div>
+            <p id="dialogue-text"></p>
+            <span id="dialogue-continue" class="dialogue-continue">Press E to continue</span>
+          </section>
 
           <aside id="main-menu" class="main-menu" aria-label="Main menu" hidden>
             <div class="main-menu-heading">
@@ -85,7 +95,7 @@
           <span class="eyebrow">CONTROLS</span>
           <p><strong>Move</strong> WASD / Arrows</p>
           <p><strong>Menu</strong> M / Escape</p>
-          <p><strong>Interact</strong> E — coming soon</p>
+          <p><strong>Interact</strong> E</p>
         </section>
 
         <section>

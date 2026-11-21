@@ -10,6 +10,11 @@ const footerMenuButton = document.querySelector("#menu-button-footer");
 const menuCloseButton = document.querySelector("#menu-close");
 const mainMenu = document.querySelector("#main-menu");
 const menuStatus = document.querySelector("#menu-status");
+const interactionHint = document.querySelector("#interaction-hint");
+const dialogueBox = document.querySelector("#dialogue-box");
+const dialogueName = document.querySelector("#dialogue-name");
+const dialogueText = document.querySelector("#dialogue-text");
+const dialogueContinue = document.querySelector("#dialogue-continue");
 
 const TILE = 16;
 const PLAYER_SPEED = 90; // world pixels per second
@@ -141,11 +146,52 @@ const maps = {
 let activeMapKey = "meadow";
 let activeMap = maps[activeMapKey];
 
+const townNpcs = [
+  {
+    name: "Mira",
+    col: 12,
+    row: 10,
+    color: "#c88bd1",
+    dialogue: [
+      "Welcome to Fantasy Town, traveler.",
+      "The southern road leads back to the meadow."
+    ]
+  },
+  {
+    name: "Rowan",
+    col: 18,
+    row: 10,
+    color: "#83b9d8",
+    dialogue: [
+      "I keep watch over the town crossroads.",
+      "Stay on the paths and you should find your way safely."
+    ]
+  },
+  {
+    name: "Elian",
+    col: 15,
+    row: 13,
+    color: "#d6b06d",
+    dialogue: [
+      "The old buildings have stood here for many seasons.",
+      "There is always room for a new adventurer in town."
+    ]
+  }
+];
+
+let nearbyNpc = null;
+let dialogueOpen = false;
+let dialogueNpc = null;
+let dialogueLine = 0;
+
 function setMenuOpen(open) {
+  if (dialogueOpen) return;
   menuOpen = open;
   mainMenu.hidden = !open;
   menuButton.setAttribute("aria-expanded", String(open));
   keys.clear();
+  if (open) interactionHint.hidden = true;
+  else updateNearbyNpc();
   if (open) menuStatus.textContent = "Placeholder menu";
 }
 
@@ -159,12 +205,83 @@ document.querySelectorAll("[data-placeholder]").forEach((button) => {
   });
 });
 
+function updateNearbyNpc() {
+  nearbyNpc = null;
+  if (activeMapKey !== "town" || dialogueOpen || menuOpen) {
+    interactionHint.hidden = true;
+    return;
+  }
+
+  let nearestDistance = 31;
+  for (const npc of townNpcs) {
+    const npcX = npc.col * TILE + TILE / 2;
+    const npcY = npc.row * TILE + TILE / 2;
+    const distance = Math.hypot(player.x - npcX, player.y - npcY);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearbyNpc = npc;
+    }
+  }
+
+  interactionHint.hidden = !nearbyNpc;
+  if (nearbyNpc) interactionHint.textContent = `Press E to talk to ${nearbyNpc.name}`;
+}
+
+function openDialogue() {
+  updateNearbyNpc();
+  if (!nearbyNpc) return;
+  dialogueNpc = nearbyNpc;
+  dialogueLine = 0;
+  dialogueOpen = true;
+  keys.clear();
+  interactionHint.hidden = true;
+  dialogueName.textContent = dialogueNpc.name;
+  dialogueText.textContent = dialogueNpc.dialogue[dialogueLine];
+  dialogueContinue.textContent = dialogueNpc.dialogue.length > 1 ? "Press E to continue" : "Press E to close";
+  dialogueBox.hidden = false;
+}
+
+function advanceDialogue() {
+  if (!dialogueNpc) return;
+  if (dialogueLine < dialogueNpc.dialogue.length - 1) {
+    dialogueLine += 1;
+    dialogueText.textContent = dialogueNpc.dialogue[dialogueLine];
+    dialogueContinue.textContent =
+      dialogueLine < dialogueNpc.dialogue.length - 1 ? "Press E to continue" : "Press E to close";
+  } else {
+    closeDialogue();
+  }
+}
+
+function closeDialogue() {
+  dialogueOpen = false;
+  dialogueNpc = null;
+  dialogueLine = 0;
+  keys.clear();
+  dialogueBox.hidden = true;
+  updateNearbyNpc();
+}
+
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   if (key === "escape" || key === "m") {
     event.preventDefault();
     if (event.repeat) return;
+    if (dialogueOpen && key === "escape") {
+      closeDialogue();
+      return;
+    }
+    if (dialogueOpen) return;
     setMenuOpen(!menuOpen);
+    return;
+  }
+  if (key === "e" && !event.repeat) {
+    event.preventDefault();
+    if (dialogueOpen) {
+      advanceDialogue();
+    } else if (!menuOpen) {
+      openDialogue();
+    }
     return;
   }
   if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
@@ -207,6 +324,7 @@ function checkMapTransition() {
 
   for (const exit of activeMap.exits) {
     if (row === exit.row && col >= exit.colMin && col <= exit.colMax) {
+      if (dialogueOpen) closeDialogue();
       const targetMap = maps[exit.target];
       keys.forEach((key) => suppressedKeys.add(key));
       keys.clear();
@@ -229,7 +347,7 @@ function update(dt) {
 
   let dx = 0;
   let dy = 0;
-  if (!menuOpen) {
+  if (!menuOpen && !dialogueOpen) {
     if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
     if (keys.has("d") || keys.has("arrowright")) dx += 1;
     if (keys.has("w") || keys.has("arrowup")) dy -= 1;
@@ -251,6 +369,7 @@ function update(dt) {
   if (canOccupy(player.x, player.y + stepY)) player.y += stepY;
 
   checkMapTransition();
+  updateNearbyNpc();
   coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
 }
 
@@ -301,6 +420,21 @@ function render() {
       if (activeMap.world[row] && activeMap.world[row][col]) {
         drawTile(activeMap.world[row][col], Math.floor(col * TILE - cameraX), Math.floor(row * TILE - cameraY));
       }
+    }
+  }
+
+  if (activeMapKey === "town") {
+    for (const npc of townNpcs) {
+      const npcX = Math.round(npc.col * TILE + TILE / 2 - cameraX);
+      const npcY = Math.round(npc.row * TILE + TILE / 2 - cameraY);
+      ctx.fillStyle = "#263a2a";
+      ctx.fillRect(npcX - 5, npcY + 4, 10, 3);
+      ctx.fillStyle = npc.color;
+      ctx.fillRect(npcX - 4, npcY - 6, 8, 10);
+      ctx.fillStyle = "#d9b88b";
+      ctx.fillRect(npcX - 3, npcY - 10, 6, 5);
+      ctx.fillStyle = "#49372e";
+      ctx.fillRect(npcX - 4, npcY - 11, 8, 3);
     }
   }
 
