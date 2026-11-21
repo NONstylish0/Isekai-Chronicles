@@ -8,45 +8,94 @@
 </head>
 <body>
   <main class="game-shell">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">A PIXEL ADVENTURE RPG</p>
-        <h1>Isekai Chronicles</h1>
-      </div>
-      <div class="status">
-        <span id="location">Starting Meadow</span>
-        <span id="coordinates">0, 0</span>
-      </div>
-    </header>
-
-    <section class="game-frame" aria-label="Game world">
-      <canvas id="game" width="320" height="180" aria-label="Top-down game world"></canvas>
-      <div class="help">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrow keys to move</span>
-        <span>Explore the meadow</span>
-      </div>
-    </section>
-
-    <section class="bottom-panel">
-      <div class="player-card">
-        <div class="avatar">A</div>
+    <header class="game-header">
+      <div class="brand">
+        <span class="brand-mark">IC</span>
         <div>
-          <strong>Adventurer</strong>
-          <p>Level 1 · Wanderer</p>
+          <p class="eyebrow">A PIXEL ADVENTURE RPG</p>
+          <h1>Isekai Chronicles</h1>
         </div>
       </div>
-      <div class="objective">
-        <span class="eyebrow">CURRENT OBJECTIVE</span>
-        <strong>Explore your surroundings</strong>
-        <p>Find your way through the meadow.</p>
-      </div>
-      <div class="controls-note">
-        <span class="eyebrow">CONTROLS</span>
-        <p>Move: WASD / Arrows</p>
-        <p>Interact: E (coming soon)</p>
-      </div>
-    </section>
-    <footer>Prototype 0.1 · Movement and collision test</footer>
+      <button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu">
+        Main Menu
+      </button>
+    </header>
+
+    <div class="game-screen">
+      <aside class="left-panel" aria-label="Player information">
+        <section class="player-card">
+          <div class="avatar">A</div>
+          <div>
+            <span class="eyebrow">ADVENTURER</span>
+            <strong>Level 1 · Wanderer</strong>
+          </div>
+        </section>
+
+        <section class="rank-card">
+          <span class="eyebrow">ADVENTURE RANK</span>
+          <strong>Novice</strong>
+          <div class="rank-progress" aria-label="Rank progress">
+            <span></span>
+          </div>
+        </section>
+
+        <section class="objective-card">
+          <span class="eyebrow">CURRENT OBJECTIVE</span>
+          <strong>Explore your surroundings</strong>
+          <p>Find your way through the meadow and town.</p>
+        </section>
+      </aside>
+
+      <section class="game-frame" aria-label="Game world">
+        <div class="world-header">
+          <div>
+            <span class="eyebrow">CURRENT LOCATION</span>
+            <strong id="location">Starting Meadow</strong>
+          </div>
+          <span class="coordinates" id="coordinates">10, 10</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="game" width="320" height="180" aria-label="Top-down game world"></canvas>
+
+          <aside id="main-menu" class="main-menu" aria-label="Main menu" hidden>
+            <div class="main-menu-heading">
+              <span class="eyebrow">ADVENTURER MENU</span>
+              <button id="menu-close" class="menu-close" type="button" aria-label="Close main menu">×</button>
+            </div>
+            <nav class="menu-list">
+              <button type="button" data-placeholder="Character">Character</button>
+              <button type="button" data-placeholder="Inventory">Inventory</button>
+              <button type="button" data-placeholder="Quests">Quests</button>
+              <button type="button" data-placeholder="Map">Map</button>
+              <button type="button" data-placeholder="Settings">Settings</button>
+            </nav>
+            <p id="menu-status" class="menu-status">Placeholder menu</p>
+          </aside>
+        </div>
+
+        <div class="game-footer">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
+          <button id="menu-button-footer" type="button">Menu</button>
+        </div>
+      </section>
+
+      <aside class="right-panel" aria-label="Controls and status">
+        <section>
+          <span class="eyebrow">CONTROLS</span>
+          <p><strong>Move</strong> WASD / Arrows</p>
+          <p><strong>Menu</strong> M / Escape</p>
+          <p><strong>Interact</strong> E — coming soon</p>
+        </section>
+
+        <section>
+          <span class="eyebrow">WORLD STATUS</span>
+          <p class="world-status"><span class="status-dot"></span> Meadow route stable</p>
+        </section>
+      </aside>
+    </div>
+
+    <footer>Prototype 0.1 · World Foundation</footer>
   </main>
   <script src="js/main.js"></script>
 </body>

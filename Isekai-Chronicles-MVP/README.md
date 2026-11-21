@@ -9,9 +9,13 @@ No build tools, packages, or internet connection are required.
 
 ## Current features
 - Top-down pixel-style meadow
+- Small Fantasy Town map
+- Transitions between the meadow and town
+- Unified game screen with player, rank, location, and menu panels
+- Placeholder Character, Inventory, Quests, Map, and Settings menu entries
 - Keyboard movement
 - Camera follows the player
-- Collision with trees, rocks, and world boundaries
+- Collision with trees, rocks, buildings, and world boundaries
 - Diagonal movement normalization
 
 ## Current limitations
@@ -20,4 +24,4 @@ No build tools, packages, or internet connection are required.
 - Keyboard controls only; mobile touch controls are planned
 
 ## Next milestone
-Add a town map, interactable NPCs, and a simple interaction system.
+Add interactable NPCs and a simple interaction system.

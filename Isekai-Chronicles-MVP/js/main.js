@@ -5,10 +5,13 @@ const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
 const locationLabel = document.querySelector("#location");
 const coordinatesLabel = document.querySelector("#coordinates");
+const menuButton = document.querySelector("#menu-button");
+const footerMenuButton = document.querySelector("#menu-button-footer");
+const menuCloseButton = document.querySelector("#menu-close");
+const mainMenu = document.querySelector("#main-menu");
+const menuStatus = document.querySelector("#menu-status");
 
 const TILE = 16;
-const WORLD_COLS = 40;
-const WORLD_ROWS = 28;
 const PLAYER_SPEED = 90; // world pixels per second
 
 const player = {
@@ -20,44 +23,170 @@ const player = {
 };
 
 const keys = new Set();
+const suppressedKeys = new Set();
+let menuOpen = false;
+let transitionCooldown = 0;
 
-// A simple hand-authored meadow. Later this will move into map data files.
-const world = Array.from({ length: WORLD_ROWS }, (_, y) =>
-  Array.from({ length: WORLD_COLS }, (_, x) => {
-    if (x === 0 || y === 0 || x === WORLD_COLS - 1 || y === WORLD_ROWS - 1) return "tree";
+const MEADOW_COLS = 40;
+const MEADOW_ROWS = 28;
+
+// A simple hand-authored meadow.
+const meadowWorld = Array.from({ length: MEADOW_ROWS }, (_, y) =>
+  Array.from({ length: MEADOW_COLS }, (_, x) => {
+    if (x === 0 || y === 0 || x === MEADOW_COLS - 1 || y === MEADOW_ROWS - 1) return "tree";
     return "grass";
   })
 );
 
 // Scatter deterministic patches and obstacles.
-for (let y = 3; y < WORLD_ROWS - 3; y++) {
-  for (let x = 3; x < WORLD_COLS - 3; x++) {
-    if ((x * 13 + y * 7) % 31 === 0) world[y][x] = "flower";
-    if ((x * 5 + y * 11) % 47 === 0) world[y][x] = "tree";
-    if ((x * 17 + y * 3) % 89 === 0) world[y][x] = "rock";
+for (let y = 3; y < MEADOW_ROWS - 3; y++) {
+  for (let x = 3; x < MEADOW_COLS - 3; x++) {
+    if ((x * 13 + y * 7) % 31 === 0) meadowWorld[y][x] = "flower";
+    if ((x * 5 + y * 11) % 47 === 0) meadowWorld[y][x] = "tree";
+    if ((x * 17 + y * 3) % 89 === 0) meadowWorld[y][x] = "rock";
   }
 }
 
 // Keep a clear starting area around the player.
 for (let y = 8; y <= 12; y++) {
-  for (let x = 8; x <= 12; x++) world[y][x] = "grass";
+  for (let x = 8; x <= 12; x++) meadowWorld[y][x] = "grass";
 }
+
+// Add a passable southern road leading into Fantasy Town.
+for (let y = 24; y <= 27; y++) {
+  for (let x = 18; x <= 21; x++) meadowWorld[y][x] = "path";
+}
+
+const TOWN_COLS = 30;
+const TOWN_ROWS = 22;
+const townWorld = Array.from({ length: TOWN_ROWS }, (_, y) =>
+  Array.from({ length: TOWN_COLS }, (_, x) => {
+    if (x === 0 || y === TOWN_ROWS - 1 || x === TOWN_COLS - 1) return "tree";
+    return "grass";
+  })
+);
+
+// Central crossroads.
+for (let y = 1; y < TOWN_ROWS - 1; y++) {
+  for (let x = 14; x <= 16; x++) townWorld[y][x] = "path";
+}
+for (let y = 9; y <= 11; y++) {
+  for (let x = 1; x < TOWN_COLS - 1; x++) townWorld[y][x] = "path";
+}
+
+// Small building plots.
+function addBuilding(left, top, width, height) {
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) townWorld[y][x] = "building";
+  }
+}
+
+addBuilding(4, 3, 6, 5);
+addBuilding(20, 3, 6, 5);
+addBuilding(4, 14, 6, 5);
+addBuilding(20, 14, 6, 5);
+
+// Doorways and nearby clearings.
+townWorld[7][6] = "path";
+townWorld[7][22] = "path";
+townWorld[13][6] = "path";
+townWorld[13][22] = "path";
+
+for (let x = 14; x <= 16; x++) townWorld[0][x] = "path";
+
+// A few town trees and rocks.
+townWorld[3][2] = "tree";
+townWorld[4][11] = "tree";
+townWorld[5][26] = "tree";
+townWorld[15][12] = "rock";
+townWorld[16][27] = "rock";
+townWorld[18][3] = "tree";
+townWorld[19][18] = "rock";
+
+const maps = {
+  meadow: {
+    name: "Starting Meadow",
+    cols: MEADOW_COLS,
+    rows: MEADOW_ROWS,
+    world: meadowWorld,
+    spawn: { x: 10 * TILE + TILE / 2, y: 10 * TILE + TILE / 2 },
+    exits: [
+      {
+        row: 26,
+        colMin: 18,
+        colMax: 21,
+        target: "town",
+        spawn: { x: 15 * TILE + TILE / 2, y: 4 * TILE + TILE / 2 }
+      }
+    ]
+  },
+  town: {
+    name: "Fantasy Town",
+    cols: TOWN_COLS,
+    rows: TOWN_ROWS,
+    world: townWorld,
+    spawn: { x: 15 * TILE + TILE / 2, y: 4 * TILE + TILE / 2 },
+    exits: [
+      {
+        row: 1,
+        colMin: 14,
+        colMax: 16,
+        target: "meadow",
+        spawn: { x: 19 * TILE + TILE / 2, y: 24 * TILE + TILE / 2 }
+      }
+    ]
+  }
+};
+
+let activeMapKey = "meadow";
+let activeMap = maps[activeMapKey];
+
+function setMenuOpen(open) {
+  menuOpen = open;
+  mainMenu.hidden = !open;
+  menuButton.setAttribute("aria-expanded", String(open));
+  keys.clear();
+  if (open) menuStatus.textContent = "Placeholder menu";
+}
+
+menuButton.addEventListener("click", () => setMenuOpen(!menuOpen));
+footerMenuButton.addEventListener("click", () => setMenuOpen(!menuOpen));
+menuCloseButton.addEventListener("click", () => setMenuOpen(false));
+
+document.querySelectorAll("[data-placeholder]").forEach((button) => {
+  button.addEventListener("click", () => {
+    menuStatus.textContent = `${button.dataset.placeholder} is coming in a future milestone.`;
+  });
+});
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
+  if (key === "escape" || key === "m") {
+    event.preventDefault();
+    if (event.repeat) return;
+    setMenuOpen(!menuOpen);
+    return;
+  }
   if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
     event.preventDefault();
-    keys.add(key);
+    if (!menuOpen && !suppressedKeys.has(key)) keys.add(key);
   }
 });
-window.addEventListener("keyup", (event) => keys.delete(event.key.toLowerCase()));
-window.addEventListener("blur", () => keys.clear());
+window.addEventListener("keyup", (event) => {
+  const key = event.key.toLowerCase();
+  keys.delete(key);
+  suppressedKeys.delete(key);
+});
+window.addEventListener("blur", () => {
+  keys.clear();
+  suppressedKeys.clear();
+});
 
 function isSolidAt(worldX, worldY) {
   const col = Math.floor(worldX / TILE);
   const row = Math.floor(worldY / TILE);
-  if (row < 0 || col < 0 || row >= WORLD_ROWS || col >= WORLD_COLS) return true;
-  return ["tree", "rock"].includes(world[row][col]);
+  if (row < 0 || col < 0 || row >= activeMap.rows || col >= activeMap.cols) return true;
+  return ["tree", "rock", "building"].includes(activeMap.world[row][col]);
 }
 
 function canOccupy(x, y) {
@@ -71,13 +200,41 @@ function canOccupy(x, y) {
   );
 }
 
+function checkMapTransition() {
+  if (transitionCooldown > 0) return;
+  const col = Math.floor(player.x / TILE);
+  const row = Math.floor(player.y / TILE);
+
+  for (const exit of activeMap.exits) {
+    if (row === exit.row && col >= exit.colMin && col <= exit.colMax) {
+      const targetMap = maps[exit.target];
+      keys.forEach((key) => suppressedKeys.add(key));
+      keys.clear();
+      transitionCooldown = 0.5;
+      activeMapKey = exit.target;
+      activeMap = targetMap;
+      player.x = exit.spawn.x;
+      player.y = exit.spawn.y;
+      locationLabel.textContent = targetMap.name;
+      coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
+      return;
+    }
+  }
+}
+
 function update(dt) {
+  if (transitionCooldown > 0) {
+    transitionCooldown = Math.max(0, transitionCooldown - dt);
+  }
+
   let dx = 0;
   let dy = 0;
-  if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
-  if (keys.has("d") || keys.has("arrowright")) dx += 1;
-  if (keys.has("w") || keys.has("arrowup")) dy -= 1;
-  if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+  if (!menuOpen) {
+    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
+    if (keys.has("d") || keys.has("arrowright")) dx += 1;
+    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
+    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+  }
 
   // Normalize diagonal movement so it isn't faster.
   if (dx !== 0 && dy !== 0) {
@@ -93,6 +250,7 @@ function update(dt) {
   if (canOccupy(player.x + stepX, player.y)) player.x += stepX;
   if (canOccupy(player.x, player.y + stepY)) player.y += stepY;
 
+  checkMapTransition();
   coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
 }
 
@@ -101,6 +259,10 @@ function drawTile(type, x, y) {
     ctx.fillStyle = "#79a85a"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#86b665"; ctx.fillRect(x + 3, y + 4, 2, 2);
     ctx.fillRect(x + 11, y + 10, 2, 2);
+  } else if (type === "path") {
+    ctx.fillStyle = "#b6a878"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#c6b98b"; ctx.fillRect(x + 2, y + 3, 3, 2);
+    ctx.fillRect(x + 10, y + 11, 3, 2);
   } else if (type === "flower") {
     ctx.fillStyle = "#79a85a"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#e8d88a"; ctx.fillRect(x + 7, y + 6, 3, 3);
@@ -114,14 +276,19 @@ function drawTile(type, x, y) {
     ctx.fillStyle = "#79a85a"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#858b7b"; ctx.fillRect(x + 3, y + 7, 10, 7);
     ctx.fillStyle = "#aeb4a0"; ctx.fillRect(x + 5, y + 6, 5, 3);
+  } else if (type === "building") {
+    ctx.fillStyle = "#6f5742"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#a78a62"; ctx.fillRect(x + 2, y + 2, 12, 12);
+    ctx.fillStyle = "#5b4535"; ctx.fillRect(x + 5, y + 5, 6, 9);
+    ctx.fillStyle = "#c0a477"; ctx.fillRect(x + 3, y + 3, 10, 2);
   }
 }
 
 function render() {
   const viewW = canvas.width;
   const viewH = canvas.height;
-  const cameraX = Math.max(0, Math.min(player.x - viewW / 2, WORLD_COLS * TILE - viewW));
-  const cameraY = Math.max(0, Math.min(player.y - viewH / 2, WORLD_ROWS * TILE - viewH));
+  const cameraX = Math.max(0, Math.min(player.x - viewW / 2, activeMap.cols * TILE - viewW));
+  const cameraY = Math.max(0, Math.min(player.y - viewH / 2, activeMap.rows * TILE - viewH));
 
   ctx.clearRect(0, 0, viewW, viewH);
   const startCol = Math.floor(cameraX / TILE);
@@ -131,8 +298,8 @@ function render() {
 
   for (let row = startRow; row < endRow; row++) {
     for (let col = startCol; col < endCol; col++) {
-      if (world[row] && world[row][col]) {
-        drawTile(world[row][col], Math.floor(col * TILE - cameraX), Math.floor(row * TILE - cameraY));
+      if (activeMap.world[row] && activeMap.world[row][col]) {
+        drawTile(activeMap.world[row][col], Math.floor(col * TILE - cameraX), Math.floor(row * TILE - cameraY));
       }
     }
   }
