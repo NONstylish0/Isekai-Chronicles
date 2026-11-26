@@ -1,6 +1,8 @@
 // Isekai Chronicles - Prototype 0.1
 // This first build focuses on the world, player movement and solid-object collision.
 
+import { TILE_SIZE as TILE, PLAYER_SPEED, SAVE_VERSION, SAVE_STORAGE_KEY, ENCOUNTER_PROBABILITY, ENCOUNTER_DISTANCE_THRESHOLD, ENCOUNTER_COOLDOWN_SECONDS, LEVEL_UP_HP_INCREASE, LEVEL_UP_ATTACK_INCREASE } from "./core/constants.js";
+
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
 const locationLabel = document.querySelector("#location");
@@ -38,11 +40,6 @@ const levelUpNotification = document.querySelector("#level-up-notification");
 const playerLevelSummary = document.querySelector("#player-level-summary");
 const newGameButton = document.querySelector("[data-new-game]");
 
-const TILE = 16;
-const PLAYER_SPEED = 90; // world pixels per second
-const SAVE_VERSION = 1;
-const SAVE_STORAGE_KEY = "isekaiChronicles.save";
-
 const player = {
   x: 10 * TILE + TILE / 2,
   y: 10 * TILE + TILE / 2,
@@ -75,13 +72,6 @@ const suppressedKeys = new Set();
 let menuOpen = false;
 let saveSuppressed = false;
 let transitionCooldown = 0;
-
-// Random encounter settings. Adjust these values in one place.
-const ENCOUNTER_PROBABILITY = 0.12;
-const ENCOUNTER_DISTANCE_THRESHOLD = 24;
-const ENCOUNTER_COOLDOWN_SECONDS = 2.5;
-const LEVEL_UP_HP_INCREASE = 5;
-const LEVEL_UP_ATTACK_INCREASE = 1;
 
 let battleOpen = false;
 let enemyTurn = false;
