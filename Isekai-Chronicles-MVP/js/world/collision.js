@@ -21,3 +21,21 @@ export function canOccupy(map, tileSize, player, x, y) {
 export function isPassablePosition(map, tileSize, player, x, y) {
   return canOccupy(map, tileSize, player, x, y);
 }
+
+export function isValidSavedPosition(map, tileSize, x, y, player = { width: 10, height: 12 }) {
+  const halfWidth = player.width / 2;
+  const halfHeight = player.height / 2;
+  const corners = [
+    [x - halfWidth, y - halfHeight],
+    [x + halfWidth, y - halfHeight],
+    [x - halfWidth, y + halfHeight],
+    [x + halfWidth, y + halfHeight]
+  ];
+
+  return corners.every(([worldX, worldY]) => {
+    const col = Math.floor(worldX / tileSize);
+    const row = Math.floor(worldY / tileSize);
+    if (row < 0 || col < 0 || row >= map.rows || col >= map.cols) return false;
+    return !["tree", "rock", "building"].includes(map.world[row][col]);
+  });
+}
