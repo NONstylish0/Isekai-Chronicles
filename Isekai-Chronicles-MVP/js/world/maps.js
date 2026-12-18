@@ -6,6 +6,8 @@ const TOWN_COLS = 44;
 const TOWN_ROWS = 32;
 const WOODS_COLS = 32;
 const WOODS_ROWS = 26;
+const FOREST_COLS = 32;
+const FOREST_ROWS = 24;
 
 const meadowWorld = Array.from({ length: MEADOW_ROWS }, (_, y) =>
   Array.from({ length: MEADOW_COLS }, (_, x) => {
@@ -82,6 +84,10 @@ for (let y = 1; y <= TOWN_ROWS - 2; y++) {
 for (let y = 23; y <= 25; y++) {
   for (let x = 1; x <= TOWN_COLS - 2; x++) townWorld[y][x] = "path";
 }
+
+// East gates: the main road and the south road leave town and lead into Elderwood Forest.
+townWorld[10][TOWN_COLS - 1] = "path";
+townWorld[24][TOWN_COLS - 1] = "path";
 
 addBuilding(30, 3, 3, 5);
 addBuilding(37, 3, 6, 5);
@@ -172,6 +178,50 @@ for (let y = 1; y < WOODS_ROWS - 1; y++) {
   }
 }
 
+// Elderwood Forest: a separate zone east of Fantasy Town.
+// Legend: T = tree, . = grass, , = dark grass, " = tall grass, : = path, W = water, * = flower, R = rock
+const elderwoodLayout = [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T,,,,T*,R,,T,,,,,T,,,,,,,,,,,T,T",
+  "T,,,,,,,,,T,*,,,T,,,,\"\"\"\"\"\",T*,T",
+  "TR,,\"\"\"\"\",,,,,,T,,*,,\"\"\"\"\"\",,,,T",
+  "T,T,\"\"\"\"\",,,,,T,,,,,,\"\"\"\"\"\",,,,T",
+  "TT,,\"\"\"\"\",,,,T,,,R,T,,,,,,,,,,*T",
+  "T,R,,,,,,,,,T,,,,,T*,,,,TR,,,,TT",
+  "T............................T,T",
+  "::::::::::::::::::::::::::::.,,T",
+  "T...............:....*...**:.,,T",
+  "T,T,,,,,,,,R,,T.:.\"\"\",WWW,.:.,,T",
+  "TT,,\"\"\"\"\",,,,T,.:.\"\"\",WWW,.:.,,T",
+  "T,,,\"\"\"\"\",,,T,,.:....*...**:.,TT",
+  "T,,,\"\"\"\"\",*TR,,.::::::::::::.T,T",
+  "T,,,\"\"\"\"\",T,,,,.:..........:.,,T",
+  "T,,,\"\"\"\"\",,,,,,.:.\"\"\",,\"\"\".:.,,T",
+  "T,T,,,,,,,,*,RT.:.\"\"\",,\"\"\".:.,,T",
+  "T...............:.\"\"\"..\"\"\".:.,,T",
+  "::::::::::::::::::::::::::::.RTT",
+  "T............................T,T",
+  "T*,,\"\"\"\"\",,\"\"\"\",T,*,,,T,,,,,T,,T",
+  "T,,,\"\"\"\"\",,\"\"\"\",,,,,,T,,*,,T,,RT",
+  "T,T,\"\"\"\"\",,\"\"\"\",,,,,T,,,,,T,,,*T",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+];
+
+const forestTileBySymbol = {
+  T: "tree",
+  ".": "grass",
+  ",": "darkgrass",
+  '"': "tallgrass",
+  ":": "path",
+  W: "water",
+  "*": "flower",
+  R: "rock"
+};
+
+const elderwoodWorld = elderwoodLayout.map((line) =>
+  [...line].map((symbol) => forestTileBySymbol[symbol])
+);
+
 export const maps = {
   meadow: {
     name: "Starting Meadow",
@@ -200,6 +250,12 @@ export const maps = {
     exits: [{
       row: 1, colMin: 14, colMax: 16, target: "meadow",
       spawn: { x: 19 * TILE_SIZE + TILE_SIZE / 2, y: 24 * TILE_SIZE + TILE_SIZE / 2 }
+    }, {
+      row: 10, colMin: TOWN_COLS - 1, colMax: TOWN_COLS - 1, target: "elderwood",
+      spawn: { x: 3 * TILE_SIZE + TILE_SIZE / 2, y: 8 * TILE_SIZE + TILE_SIZE / 2 }
+    }, {
+      row: 24, colMin: TOWN_COLS - 1, colMax: TOWN_COLS - 1, target: "elderwood",
+      spawn: { x: 3 * TILE_SIZE + TILE_SIZE / 2, y: 18 * TILE_SIZE + TILE_SIZE / 2 }
     }]
   },
   whisperWoods: {
@@ -213,5 +269,23 @@ export const maps = {
       row: 25, colMin: 15, colMax: 16, target: "meadow",
       spawn: { x: 19 * TILE_SIZE + TILE_SIZE / 2, y: 2 * TILE_SIZE + TILE_SIZE / 2 }
     }]
+  },
+  elderwood: {
+    name: "Elderwood Forest",
+    cols: FOREST_COLS,
+    rows: FOREST_ROWS,
+    world: elderwoodWorld,
+    encounterTable: "elderwood",
+    spawn: { x: 3 * TILE_SIZE + TILE_SIZE / 2, y: 8 * TILE_SIZE + TILE_SIZE / 2 },
+    exits: [
+      {
+        row: 8, colMin: 0, colMax: 0, target: "town",
+        spawn: { x: 41 * TILE_SIZE + TILE_SIZE / 2, y: 10 * TILE_SIZE + TILE_SIZE / 2 }
+      },
+      {
+        row: 18, colMin: 0, colMax: 0, target: "town",
+        spawn: { x: 41 * TILE_SIZE + TILE_SIZE / 2, y: 24 * TILE_SIZE + TILE_SIZE / 2 }
+      }
+    ]
   }
 };

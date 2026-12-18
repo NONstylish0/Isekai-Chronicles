@@ -46,7 +46,8 @@ export const townNpcs = [
     color: "#8fc79a",
     dialogue: [
       "The pond in the south quarter is a quiet spot.",
-      "Travelers say strange beasts roam Whisper Woods."
+      "Travelers say strange beasts roam Whisper Woods.",
+      "Follow the east road out of town to reach Elderwood Forest."
     ]
   }
 ];

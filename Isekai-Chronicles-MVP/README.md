@@ -22,6 +22,8 @@ No build tools, packages, or internet connection are required.
 - Player leveling with reusable XP awards
 - Tall-grass wild encounters in the Starting Meadow
 - Whisper Woods, a second wild area north of the Starting Meadow
+- Elderwood Forest, a third wild area east of Fantasy Town, entered from the east end of the main road or the south road
+- Forest monsters: Forest Boar, Moss Spider, and Sapling Treant
 - Stronger woods monsters: Dire Wolf, Bog Wisp, and Forest Troll
 - Turn-based battles with Slime, Goblin, and Wild Wolf encounters
 - Weighted meadow encounter tables

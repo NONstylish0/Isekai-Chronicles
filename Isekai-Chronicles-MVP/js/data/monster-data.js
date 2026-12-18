@@ -58,6 +58,36 @@ export const monsterDatabase = {
     goldReward: 28,
     visual: "monster-troll",
     itemDrops: [{ itemId: "healingPotion", chance: 0.55 }]
+  },
+  forestBoar: {
+    id: "forestBoar",
+    name: "Forest Boar",
+    maxHp: 30,
+    attackDamage: 9,
+    xpReward: 45,
+    goldReward: 16,
+    visual: "monster-boar",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.4 }]
+  },
+  mossSpider: {
+    id: "mossSpider",
+    name: "Moss Spider",
+    maxHp: 26,
+    attackDamage: 11,
+    xpReward: 55,
+    goldReward: 20,
+    visual: "monster-spider",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.45 }]
+  },
+  saplingTreant: {
+    id: "saplingTreant",
+    name: "Sapling Treant",
+    maxHp: 42,
+    attackDamage: 10,
+    xpReward: 68,
+    goldReward: 26,
+    visual: "monster-treant",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.5 }]
   }
 };
 
@@ -71,5 +101,10 @@ export const encounterTables = {
     { monsterId: "direWolf", weight: 45 },
     { monsterId: "bogWisp", weight: 35 },
     { monsterId: "forestTroll", weight: 20 }
+  ],
+  elderwood: [
+    { monsterId: "forestBoar", weight: 45 },
+    { monsterId: "mossSpider", weight: 30 },
+    { monsterId: "saplingTreant", weight: 25 }
   ]
 };
