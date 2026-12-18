@@ -1,4 +1,4 @@
-const SOLID_TILES = new Set(["tree", "rock", "building"]);
+const SOLID_TILES = new Set(["tree", "rock", "building", "water"]);
 
 export function isSolidAt(map, tileSize, worldX, worldY) {
   const col = Math.floor(worldX / tileSize);
@@ -36,6 +36,6 @@ export function isValidSavedPosition(map, tileSize, x, y, player = { width: 10, 
     const col = Math.floor(worldX / tileSize);
     const row = Math.floor(worldY / tileSize);
     if (row < 0 || col < 0 || row >= map.rows || col >= map.cols) return false;
-    return !["tree", "rock", "building"].includes(map.world[row][col]);
+    return !SOLID_TILES.has(map.world[row][col]);
   });
 }

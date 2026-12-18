@@ -266,6 +266,11 @@ function drawTile(type, x, y) {
     ctx.fillStyle = "#5a8452"; ctx.fillRect(x + 4, y + 3, 2, 2);
     ctx.fillRect(x + 12, y + 9, 2, 2);
     ctx.fillStyle = "#426b40"; ctx.fillRect(x + 8, y + 12, 2, 2);
+  } else if (type === "water") {
+    ctx.fillStyle = "#4f8fb8"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#74b3d6"; ctx.fillRect(x + 2, y + 4, 6, 2);
+    ctx.fillRect(x + 9, y + 11, 5, 2);
+    ctx.fillStyle = "#3d7ca2"; ctx.fillRect(x + 5, y + 8, 4, 2);
   } else if (type === "tallgrass") {
     ctx.fillStyle = "#557d43"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#87ad55";

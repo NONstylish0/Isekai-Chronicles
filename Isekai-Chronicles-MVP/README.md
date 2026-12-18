@@ -10,7 +10,7 @@ No build tools, packages, or internet connection are required.
 ## Current features
 - New games start in Fantasy Town
 - Top-down pixel-style meadow
-- Small Fantasy Town map
+- Expanded Fantasy Town with more streets, houses, a pond, and two new townsfolk
 - Transitions between the meadow and town
 - Unified game screen with player, rank, location, and menu panels
 - Placeholder Character, Inventory, Quests, Map, and Settings menu entries

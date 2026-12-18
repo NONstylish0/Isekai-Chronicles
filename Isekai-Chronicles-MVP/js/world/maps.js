@@ -2,8 +2,8 @@ import { TILE_SIZE } from "../core/constants.js";
 
 const MEADOW_COLS = 40;
 const MEADOW_ROWS = 28;
-const TOWN_COLS = 30;
-const TOWN_ROWS = 22;
+const TOWN_COLS = 44;
+const TOWN_ROWS = 32;
 const WOODS_COLS = 32;
 const WOODS_ROWS = 26;
 
@@ -74,6 +74,51 @@ townWorld[15][12] = "rock";
 townWorld[16][27] = "rock";
 townWorld[18][3] = "tree";
 townWorld[19][18] = "rock";
+
+// Expanded town: a second avenue, a southern road, new houses, a pond and gardens.
+for (let y = 1; y <= TOWN_ROWS - 2; y++) {
+  for (let x = 33; x <= 35; x++) townWorld[y][x] = "path";
+}
+for (let y = 23; y <= 25; y++) {
+  for (let x = 1; x <= TOWN_COLS - 2; x++) townWorld[y][x] = "path";
+}
+
+addBuilding(30, 3, 3, 5);
+addBuilding(37, 3, 6, 5);
+addBuilding(30, 13, 3, 5);
+addBuilding(37, 13, 6, 5);
+addBuilding(30, 19, 3, 4);
+addBuilding(37, 19, 6, 4);
+addBuilding(4, 27, 6, 4);
+addBuilding(20, 27, 6, 4);
+addBuilding(37, 27, 6, 4);
+townWorld[7][31] = "path";
+townWorld[7][39] = "path";
+townWorld[17][31] = "path";
+townWorld[17][39] = "path";
+townWorld[22][31] = "path";
+townWorld[22][39] = "path";
+townWorld[27][6] = "path";
+townWorld[27][22] = "path";
+townWorld[27][39] = "path";
+
+for (let y = 27; y <= 30; y++) {
+  for (let x = 27; x <= 31; x++) townWorld[y][x] = "water";
+}
+
+// Flower beds along the new streets and around the pond.
+for (const [x, y] of [
+  [12, 8], [17, 8], [12, 12], [17, 12],
+  [30, 8], [32, 8], [37, 8], [41, 8], [30, 12], [32, 12], [37, 12], [41, 12],
+  [10, 27], [12, 27], [10, 29], [12, 29], [26, 27], [26, 29], [32, 27], [32, 29], [28, 26], [30, 26]
+]) townWorld[y][x] = "flower";
+
+// Trees and rocks in the new blocks.
+for (const [x, y] of [
+  [30, 1], [32, 1], [37, 1], [42, 1], [36, 8], [42, 8], [42, 12], [36, 22],
+  [1, 28], [11, 28], [36, 28], [42, 26]
+]) townWorld[y][x] = "tree";
+for (const [x, y] of [[41, 2], [36, 18], [3, 27]]) townWorld[y][x] = "rock";
 
 const woodsWorld = Array.from({ length: WOODS_ROWS }, (_, y) =>
   Array.from({ length: WOODS_COLS }, (_, x) => {

@@ -28,5 +28,25 @@ export const townNpcs = [
       "The old buildings have stood here for many seasons.",
       "There is always room for a new adventurer in town."
     ]
+  },
+  {
+    name: "Tomas",
+    col: 15,
+    row: 10,
+    color: "#c9a36b",
+    dialogue: [
+      "The town has grown a lot this year.",
+      "New houses line the eastern road now."
+    ]
+  },
+  {
+    name: "Lena",
+    col: 34,
+    row: 10,
+    color: "#8fc79a",
+    dialogue: [
+      "The pond in the south quarter is a quiet spot.",
+      "Travelers say strange beasts roam Whisper Woods."
+    ]
   }
 ];
