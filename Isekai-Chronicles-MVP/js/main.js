@@ -1,968 +1,260 @@
 // Isekai Chronicles - Prototype 0.1
-// This first build focuses on the world, player movement and solid-object collision.
+// main.js connects the game modules, draws the world and runs the game loop.
 
-import { TILE_SIZE as TILE, PLAYER_SPEED, SAVE_VERSION, SAVE_STORAGE_KEY, ENCOUNTER_PROBABILITY, ENCOUNTER_DISTANCE_THRESHOLD, ENCOUNTER_COOLDOWN_SECONDS, LEVEL_UP_HP_INCREASE, LEVEL_UP_ATTACK_INCREASE } from "./core/constants.js";
+import { TILE_SIZE as TILE, ENCOUNTER_COOLDOWN_SECONDS } from "./core/constants.js";
 import { itemDatabase } from "./data/item-data.js";
-import { monsterDatabase, encounterTables } from "./data/monster-data.js";
+import { monsterDatabase } from "./data/monster-data.js";
 import { townNpcs } from "./data/npc-data.js";
-import { questDefinitions as quests } from "./data/quest-data.js";
 import { maps } from "./world/maps.js";
-import { isSolidAt as isSolidAtInMap, canOccupy as canOccupyInMap } from "./world/collision.js";
-import { selectEncounterMonster, shouldCheckEncounter } from "./world/encounters.js";
-import { getCameraPosition } from "./world/camera.js";
+import { createPlayer, awardXp as awardPlayerXp } from "./player.js";
+import { createInventory, consumeHealingPotion as consumePotion } from "./inventory.js";
+import { questStates, completeQuest, updateQuestObjectives as updateQuestProgress } from "./quests.js";
+import {
+  initWorld,
+  getActiveMap,
+  getActiveMapKey,
+  setActiveMapKey,
+  reduceCooldowns,
+  updatePlayerPosition,
+  setEncounterCooldown,
+  resetTallGrassDistance
+} from "./world.js";
+import { setupInput, getMovementVector, getKeys, suppressKey, clearKeys } from "./input.js";
+import {
+  createSaveData,
+  saveProgress as writeSave,
+  loadProgress as readSave,
+  startNewGame as clearSave
+} from "./save.js";
+import { normalizeSaveData, applySaveData } from "./save-helpers.js";
+import { initUI, uiElements } from "./ui.js";
+import {
+  updatePlayerProgressUI,
+  updateHpUI,
+  updateBattlePotionButton,
+  showLevelUpNotification,
+  setSaveStatus,
+  setLocation,
+  setCoordinates,
+  setMenuOpen as setMenuOpenUI
+} from "./ui-progress.js";
+import { renderQuestMenu, renderCharacterMenu, renderInventoryMenu } from "./ui-menus.js";
+import * as dialogueModule from "./dialogue.js";
+import * as dialogueActions from "./dialogue-actions.js";
+import * as combatModule from "./combat.js";
+import * as combatActions from "./combat-actions.js";
 
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
-const locationLabel = document.querySelector("#location");
-const coordinatesLabel = document.querySelector("#coordinates");
-const menuButton = document.querySelector("#menu-button");
-const footerMenuButton = document.querySelector("#menu-button-footer");
-const menuCloseButton = document.querySelector("#menu-close");
-const mainMenu = document.querySelector("#main-menu");
-const menuStatus = document.querySelector("#menu-status");
-const saveStatus = document.querySelector("#save-status");
-const interactionHint = document.querySelector("#interaction-hint");
-const dialogueBox = document.querySelector("#dialogue-box");
-const dialogueName = document.querySelector("#dialogue-name");
-const dialogueText = document.querySelector("#dialogue-text");
-const dialogueContinue = document.querySelector("#dialogue-continue");
-const dialogueChoices = document.querySelector("#dialogue-choices");
-const questAcceptButton = document.querySelector("#quest-accept");
-const questDeclineButton = document.querySelector("#quest-decline");
-const goldValue = document.querySelector("#gold-value");
-const xpValue = document.querySelector("#xp-value");
-const playerHpSummary = document.querySelector("#player-hp-summary");
-const playerHpBar = document.querySelector("#player-hp-bar");
-const battlePlayerHpSummary = document.querySelector("#battle-player-hp-summary");
-const battlePlayerHpBar = document.querySelector("#battle-player-hp-bar");
-const slimeHpSummary = document.querySelector("#slime-hp-summary");
-const slimeHpBar = document.querySelector("#slime-hp-bar");
-const battleScreen = document.querySelector("#battle-screen");
-const battleMessage = document.querySelector("#battle-message");
-const basicAttackButton = document.querySelector("#basic-attack-button");
-const battlePotionButton = document.querySelector("#battle-potion-button");
-const battleReturnButton = document.querySelector("#battle-return-button");
-const monsterName = document.querySelector("#monster-name");
-const monsterAvatar = document.querySelector("#monster-avatar");
-const levelUpNotification = document.querySelector("#level-up-notification");
-const playerLevelSummary = document.querySelector("#player-level-summary");
-const newGameButton = document.querySelector("[data-new-game]");
 
-const player = {
-  x: 10 * TILE + TILE / 2,
-  y: 10 * TILE + TILE / 2,
-  width: 10,
-  height: 12,
-  color: "#e8d7a4",
-  gold: 0,
-  xp: 0,
-  level: 1,
-  hp: 30,
-  maxHp: 30,
-  attackDamage: 8
-};
-
-const inventory = {
-  healingPotion: 0
-};
-
-const keys = new Set();
-const suppressedKeys = new Set();
+const player = createPlayer(TILE);
+const inventory = createInventory();
 let menuOpen = false;
 let saveSuppressed = false;
-let transitionCooldown = 0;
 
-let battleOpen = false;
-let enemyTurn = false;
-let battleOutcome = null;
-let encounterCooldown = 0;
-let tallGrassDistance = 0;
-let currentMonster = null;
-let enemyHp = 18;
-let battleRewardsClaimed = false;
-
-let activeMapKey = "meadow";
-let activeMap = maps[activeMapKey];
-
-const questStates = {
-  walkBeyondTown: {
-    status: "available",
-    stage: 0,
-    rewardsClaimed: false
-  }
-};
-
-function setSaveStatus(message) {
-  saveStatus.textContent = message;
+function isBattleOpen() {
+  return combatModule.battleState.open;
 }
 
-function isRecord(value) {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
-}
-
-function hasOwn(value, key) {
-  return Object.prototype.hasOwnProperty.call(value, key);
-}
-
-function savedInteger(source, key, fallback, min, max) {
-  if (!hasOwn(source, key)) return fallback;
-  const value = source[key];
-  if (!Number.isSafeInteger(value) || value < min || value > max) return null;
-  return value;
-}
-
-function savedCoordinate(source, key, fallback) {
-  if (!hasOwn(source, key)) return fallback;
-  const value = source[key];
-  if (!Number.isFinite(value)) return null;
-  return value;
-}
-
-function isValidSavedPosition(map, x, y) {
-  const halfWidth = player.width / 2;
-  const halfHeight = player.height / 2;
-  const corners = [
-    [x - halfWidth, y - halfHeight],
-    [x + halfWidth, y - halfHeight],
-    [x - halfWidth, y + halfHeight],
-    [x + halfWidth, y + halfHeight]
-  ];
-
-  return corners.every(([worldX, worldY]) => {
-    const col = Math.floor(worldX / TILE);
-    const row = Math.floor(worldY / TILE);
-    if (row < 0 || col < 0 || row >= map.rows || col >= map.cols) return false;
-    return !["tree", "rock", "building"].includes(map.world[row][col]);
-  });
-}
-
-function normalizeSaveData(data) {
-  if (!isRecord(data) || data.version !== SAVE_VERSION) return null;
-
-  const playerData = data.player === undefined ? {} : data.player;
-  const inventoryData = data.inventory === undefined ? {} : data.inventory;
-  const questsData = data.quests === undefined ? {} : data.quests;
-  const worldData = data.world === undefined ? {} : data.world;
-  if (![playerData, inventoryData, questsData, worldData].every(isRecord)) return null;
-
-  const level = savedInteger(playerData, "level", player.level, 1, 10000);
-  const xp = savedInteger(playerData, "xp", player.xp, 0, 1000000000);
-  const gold = savedInteger(playerData, "gold", player.gold, 0, 1000000000);
-  const maxHp = savedInteger(playerData, "maxHp", player.maxHp, 1, 100000);
-  const hp = savedInteger(playerData, "hp", Math.min(player.hp, maxHp === null ? player.maxHp : maxHp), 0, 100000);
-  const attackDamage = savedInteger(playerData, "attackDamage", player.attackDamage, 1, 100000);
-  if ([level, xp, gold, maxHp, hp, attackDamage].some((value) => value === null)) return null;
-  if (xp >= xpRequiredForNextLevel(level) || hp > maxHp) return null;
-
-  const mapKey = hasOwn(worldData, "mapKey") ? worldData.mapKey : activeMapKey;
-  if (typeof mapKey !== "string" || !hasOwn(maps, mapKey)) return null;
-  const map = maps[mapKey];
-  const x = savedCoordinate(worldData, "x", map.spawn.x);
-  const y = savedCoordinate(worldData, "y", map.spawn.y);
-  if (x === null || y === null || !isValidSavedPosition(map, x, y)) return null;
-
-  const loadedInventory = {};
-  for (const itemId of Object.keys(itemDatabase)) {
-    const quantity = savedInteger(inventoryData, itemId, inventory[itemId] || 0, 0, 1000000);
-    if (quantity === null) return null;
-    loadedInventory[itemId] = quantity;
-  }
-
-  const loadedQuests = {};
-  for (const [questId, currentState] of Object.entries(questStates)) {
-    if (!hasOwn(questsData, questId)) {
-      loadedQuests[questId] = { ...currentState };
-      continue;
-    }
-
-    const savedState = questsData[questId];
-    if (!isRecord(savedState)) return null;
-    const stageFallback = savedState.status === "completed" ? 2 : 0;
-    const stage = savedInteger(savedState, "stage", stageFallback, 0, quests[questId].objectives.length - 1);
-    if (stage === null) return null;
-
-    const claimedFallback = savedState.status === "completed";
-    const rewardsClaimed = hasOwn(savedState, "rewardsClaimed")
-      ? savedState.rewardsClaimed
-      : claimedFallback;
-    const statusFallback = stage > 0
-      ? (rewardsClaimed ? "completed" : "active")
-      : "available";
-    const status = hasOwn(savedState, "status") ? savedState.status : statusFallback;
-    if (typeof rewardsClaimed !== "boolean") return null;
-    if (!["available", "active", "completed"].includes(status)) return null;
-    if (status === "available" && (stage !== 0 || rewardsClaimed)) return null;
-    if (status === "active" && rewardsClaimed) return null;
-    if (status === "completed" && (stage !== 2 || !rewardsClaimed)) return null;
-    loadedQuests[questId] = { status, stage, rewardsClaimed };
-  }
-
-  return {
-    player: { level, xp, gold, hp, maxHp, attackDamage },
-    inventory: loadedInventory,
-    quests: loadedQuests,
-    world: { mapKey, x, y }
-  };
-}
-
-function createSaveData() {
-  const savedInventory = {};
-  for (const itemId of Object.keys(itemDatabase)) {
-    savedInventory[itemId] = inventory[itemId] || 0;
-  }
-
-  const savedQuests = {};
-  for (const [questId, state] of Object.entries(questStates)) {
-    savedQuests[questId] = { ...state };
-  }
-
-  return {
-    version: SAVE_VERSION,
-    savedAt: new Date().toISOString(),
-    player: {
-      level: player.level,
-      xp: player.xp,
-      hp: player.hp,
-      maxHp: player.maxHp,
-      gold: player.gold,
-      attackDamage: player.attackDamage
-    },
-    inventory: savedInventory,
-    quests: savedQuests,
-    world: {
-      mapKey: activeMapKey,
-      x: player.x,
-      y: player.y
-    }
-  };
-}
-
-function saveProgress() {
+function persistProgress() {
   if (saveSuppressed) return false;
-  if (battleOpen && battleOutcome !== "victory") return false;
+  const battle = combatModule.battleState;
+  if (battle.open && battle.outcome !== "victory") return false;
 
-  try {
-    window.localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(createSaveData()));
-    setSaveStatus("Saved");
-    return true;
-  } catch (error) {
-    console.error("Could not save game progress.", error);
-    setSaveStatus("Storage unavailable");
-    return false;
-  }
+  const saveData = createSaveData(player, inventory, questStates, getActiveMapKey(), maps, itemDatabase);
+  return writeSave(saveData, setSaveStatus);
 }
 
-function loadProgress() {
-  let serialized;
-  try {
-    serialized = window.localStorage.getItem(SAVE_STORAGE_KEY);
-  } catch (error) {
-    console.error("Could not read saved game progress.", error);
-    setSaveStatus("Storage unavailable");
-    return false;
-  }
+function loadSavedProgress() {
+  const parsedData = readSave(setSaveStatus);
+  if (!parsedData) return false;
 
-  if (serialized === null) {
-    setSaveStatus("New game");
-    return false;
-  }
-
-  let parsedData;
-  try {
-    parsedData = JSON.parse(serialized);
-  } catch (error) {
-    console.error("Saved game data is not valid JSON.", error);
-    setSaveStatus("Invalid save — new game");
-    return false;
-  }
-
-  const normalized = normalizeSaveData(parsedData);
+  const normalized = normalizeSaveData(parsedData, player, maps, itemDatabase, questStates);
   if (!normalized) {
     setSaveStatus("Invalid save — new game");
     return false;
   }
 
-  Object.assign(player, normalized.player);
-  player.x = normalized.world.x;
-  player.y = normalized.world.y;
-  for (const [itemId, quantity] of Object.entries(normalized.inventory)) {
-    inventory[itemId] = quantity;
-  }
-  for (const [questId, state] of Object.entries(normalized.quests)) {
-    Object.assign(questStates[questId], state);
-  }
-  activeMapKey = normalized.world.mapKey;
-  activeMap = maps[activeMapKey];
+  const applied = applySaveData(player, inventory, questStates, normalized, maps);
+  setActiveMapKey(applied.mapKey);
   setSaveStatus("Loaded");
   return true;
 }
 
-function startNewGame() {
-  if (!window.confirm("Start a new game and delete the saved progress? This cannot be undone.")) {
-    setSaveStatus("Reset cancelled");
-    return;
-  }
-
-  try {
-    window.localStorage.removeItem(SAVE_STORAGE_KEY);
-  } catch (error) {
-    console.error("Could not clear the saved game.", error);
-    setSaveStatus("Storage unavailable");
-    return;
-  }
+function handleNewGame() {
+  if (!clearSave(setSaveStatus)) return;
   saveSuppressed = true;
   window.location.reload();
 }
 
-let nearbyNpc = null;
-let dialogueOpen = false;
-let dialogueNpc = null;
-let dialogueLine = 0;
-let dialogueMode = "normal";
-
-function setMenuOpen(open) {
-  if (battleOpen) return;
-  if (dialogueOpen) return;
-  menuOpen = open;
-  mainMenu.hidden = !open;
-  menuButton.setAttribute("aria-expanded", String(open));
-  keys.clear();
-  if (open) interactionHint.hidden = true;
-  else updateNearbyNpc();
-  if (open) menuStatus.textContent = "Placeholder menu";
-}
-
-menuButton.addEventListener("click", () => setMenuOpen(!menuOpen));
-footerMenuButton.addEventListener("click", () => setMenuOpen(!menuOpen));
-menuCloseButton.addEventListener("click", () => setMenuOpen(false));
-
-document.querySelectorAll("[data-placeholder]").forEach((button) => {
-  button.addEventListener("click", () => {
-    menuStatus.textContent = `${button.dataset.placeholder} is coming in a future milestone.`;
-  });
-});
-
-document.querySelector("[data-menu=\"Quests\"]").addEventListener("click", renderQuestMenu);
-document.querySelector("[data-menu=\"Character\"]").addEventListener("click", renderCharacterMenu);
-document.querySelector("[data-menu=\"Inventory\"]").addEventListener("click", renderInventoryMenu);
-newGameButton.addEventListener("click", startNewGame);
-questAcceptButton.addEventListener("click", acceptWalkBeyondTown);
-questDeclineButton.addEventListener("click", declineWalkBeyondTown);
-basicAttackButton.addEventListener("click", playerBasicAttack);
-battlePotionButton.addEventListener("click", useBattlePotion);
-battleReturnButton.addEventListener("click", endBattle);
-
-function updateNearbyNpc() {
-  nearbyNpc = null;
-  if (activeMapKey !== "town" || dialogueOpen || menuOpen) {
-    interactionHint.hidden = true;
-    return;
-  }
-
-  let nearestDistance = 31;
-  for (const npc of townNpcs) {
-    const npcX = npc.col * TILE + TILE / 2;
-    const npcY = npc.row * TILE + TILE / 2;
-    const distance = Math.hypot(player.x - npcX, player.y - npcY);
-    if (distance < nearestDistance) {
-      nearestDistance = distance;
-      nearbyNpc = npc;
-    }
-  }
-
-  interactionHint.hidden = !nearbyNpc;
-  if (nearbyNpc) interactionHint.textContent = `Press E to talk to ${nearbyNpc.name}`;
-}
-
-function updatePlayerProgressUI() {
-  goldValue.textContent = String(player.gold);
-  xpValue.textContent = `${player.xp} / ${xpRequiredForNextLevel(player.level)}`;
-  playerLevelSummary.textContent = `Level ${player.level} · Wanderer`;
-  updateHpUI();
-
-  const objectiveTitle = document.querySelector(".objective-card strong");
-  const objectiveText = document.querySelector(".objective-card p");
-  const questState = questStates.walkBeyondTown;
-
-  if (questState.status === "active") {
-    objectiveTitle.textContent = quests.walkBeyondTown.name;
-    objectiveText.textContent = quests.walkBeyondTown.objectives[questState.stage];
-  } else if (questState.status === "completed") {
-    objectiveTitle.textContent = "Quest completed";
-    objectiveText.textContent = `${quests.walkBeyondTown.name} — 25 Gold · 50 XP`;
-  } else {
-    objectiveTitle.textContent = "Explore your surroundings";
-    objectiveText.textContent = "Find your way through the meadow and town.";
-  }
-}
-
-function renderQuestMenu() {
-  const activeQuests = Object.values(quests).filter((quest) => questStates[quest.id].status === "active");
-  const completedQuests = Object.values(quests).filter((quest) => questStates[quest.id].status === "completed");
-
-  let content = "";
-  if (activeQuests.length === 0) {
-    content += "<p>No active quests.</p>";
-  } else {
-    content += "<strong>Active Quests</strong>";
-    for (const quest of activeQuests) {
-      const state = questStates[quest.id];
-      content += `<div class="quest-entry"><strong>${quest.name}</strong><p>${quest.description}</p><p><b>Objective:</b> ${quest.objectives[state.stage]}</p><p><b>Rewards:</b> ${quest.goldReward} Gold · ${quest.xpReward} XP</p></div>`;
-    }
-  }
-
-  content += "<strong>Completed Quests</strong>";
-  if (completedQuests.length === 0) {
-    content += "<p>None completed yet.</p>";
-  } else {
-    for (const quest of completedQuests) {
-      content += `<div class="quest-entry quest-completed"><strong>${quest.name}</strong><p>${quest.description}</p><p><b>Completed:</b> ${quest.goldReward} Gold · ${quest.xpReward} XP received</p></div>`;
-    }
-  }
-
-  menuStatus.innerHTML = content;
-}
-
-function xpRequiredForNextLevel(level) {
-  return level * 100;
-}
-
-function showLevelUpNotification(levelsGained, hpIncrease, attackIncrease) {
-  if (levelsGained <= 0) return;
-  levelUpNotification.hidden = false;
-  levelUpNotification.textContent =
-    `Level Up! Level ${player.level - levelsGained} → ${player.level} · ` +
-    `HP +${hpIncrease} · Basic Attack +${attackIncrease}`;
-  window.clearTimeout(showLevelUpNotification.timeoutId);
-  showLevelUpNotification.timeoutId = window.setTimeout(() => {
-    levelUpNotification.hidden = true;
-  }, 3500);
-}
-
 function awardXp(amount) {
-  if (!Number.isFinite(amount) || amount <= 0) return;
-
-  const startingLevel = player.level;
-  player.xp += amount;
-  let levelsGained = 0;
-  let hpIncrease = 0;
-  let attackIncrease = 0;
-
-  while (player.xp >= xpRequiredForNextLevel(player.level)) {
-    player.xp -= xpRequiredForNextLevel(player.level);
-    player.level += 1;
-    player.maxHp += LEVEL_UP_HP_INCREASE;
-    player.hp = Math.min(player.hp + LEVEL_UP_HP_INCREASE, player.maxHp);
-    player.attackDamage += LEVEL_UP_ATTACK_INCREASE;
-    levelsGained += 1;
-    hpIncrease += LEVEL_UP_HP_INCREASE;
-    attackIncrease += LEVEL_UP_ATTACK_INCREASE;
-  }
+  const result = awardPlayerXp(player, amount);
+  if (!result || (amount <= 0)) return result;
 
   updatePlayerProgressUI();
-  if (levelsGained > 0) {
-    showLevelUpNotification(levelsGained, hpIncrease, attackIncrease);
+  if (result.levelsGained > 0) {
+    showLevelUpNotification(result.levelsGained, result.hpIncrease, result.attackIncrease);
   }
-  saveProgress();
-  return { startingLevel, levelsGained, finalLevel: player.level };
-}
-
-function renderCharacterMenu() {
-  const requiredXp = xpRequiredForNextLevel(player.level);
-  const progressPercent = `${Math.max(0, Math.min(100, player.xp / requiredXp * 100))}%`;
-  menuStatus.innerHTML =
-    "<strong>Character</strong>" +
-    `<div class="quest-entry">` +
-    `<strong>Adventurer</strong>` +
-    `<p><b>Level:</b> ${player.level}</p>` +
-    `<p><b>XP:</b> ${player.xp} / ${requiredXp}</p>` +
-    `<div class="character-xp-track" aria-label="XP progress"><span style="width:${progressPercent}"></span></div>` +
-    `<p><b>HP:</b> ${player.hp} / ${player.maxHp}</p>` +
-    `<p><b>Basic Attack:</b> ${player.attackDamage}</p>` +
-    `</div>`;
-}
-
-function addItem(itemId, quantity) {
-  if (!itemDatabase[itemId] || !Number.isInteger(quantity) || quantity <= 0) return false;
-  inventory[itemId] = (inventory[itemId] || 0) + quantity;
-  updateBattlePotionButton();
-  return true;
-}
-
-function removeItem(itemId, quantity) {
-  if (!itemDatabase[itemId] || !Number.isInteger(quantity) || quantity <= 0) return false;
-  const currentQuantity = inventory[itemId] || 0;
-  if (currentQuantity < quantity) return false;
-  inventory[itemId] = currentQuantity - quantity;
-  updateBattlePotionButton();
-  return true;
-}
-
-function renderInventoryMenu() {
-  const potion = itemDatabase.healingPotion;
-  menuStatus.innerHTML =
-    "<strong>Inventory</strong>" +
-    `<div class="quest-entry inventory-entry">` +
-    `<div><strong>${potion.name}</strong><span class="item-quantity">×${inventory.healingPotion}</span></div>` +
-    `<p>${potion.description}</p>` +
-    `<button id="use-healing-potion-button" class="item-use-button" type="button">Use Healing Potion</button>` +
-    `<p id="inventory-message" class="inventory-message" aria-live="polite"></p>` +
-    `</div>`;
-  document.querySelector("#use-healing-potion-button").addEventListener("click", () => {
-    const result = consumeHealingPotion();
-    renderInventoryMenu();
-    document.querySelector("#inventory-message").textContent = result.message;
-  });
+  persistProgress();
+  return result;
 }
 
 function consumeHealingPotion() {
-  if (inventory.healingPotion <= 0) {
-    return { used: false, message: "You don't have a Healing Potion." };
-  }
-  if (player.hp >= player.maxHp) {
-    return { used: false, message: "Your HP is already full." };
-  }
-  if (!removeItem("healingPotion", 1)) {
-    return { used: false, message: "You don't have a Healing Potion." };
-  }
-
-  const potion = itemDatabase.healingPotion;
-  const recoveredHp = Math.min(potion.healAmount, player.maxHp - player.hp);
-  player.hp += recoveredHp;
-  updateHpUI();
-  if (!battleOpen) saveProgress();
-  return { used: true, recoveredHp, message: `Recovered ${recoveredHp} HP.` };
-}
-
-function updateBattlePotionButton() {
-  battlePotionButton.textContent = `Use Potion (${inventory.healingPotion || 0})`;
-  battlePotionButton.disabled = enemyTurn || Boolean(battleOutcome);
-}
-
-function useBattlePotion() {
-  if (!battleOpen || enemyTurn || battleOutcome) return;
-  const result = consumeHealingPotion();
-  if (!result.used) {
-    battleMessage.textContent = result.message;
-    return;
-  }
-  enemyTurn = true;
-  basicAttackButton.disabled = true;
-  updateBattlePotionButton();
-  battleMessage.textContent = `You use a Healing Potion and recover ${result.recoveredHp} HP.`;
-  scheduleEnemyTurn();
-}
-
-function rollItemDrops(monster) {
-  const droppedItems = [];
-  for (const drop of monster.itemDrops || []) {
-    if (!itemDatabase[drop.itemId] || !Number.isFinite(drop.chance)) continue;
-    const chance = Math.max(0, Math.min(1, drop.chance));
-    if (Math.random() < chance && addItem(drop.itemId, 1)) {
-      droppedItems.push(itemDatabase[drop.itemId].name);
-    }
-  }
-  return droppedItems;
-}
-
-function getEnemyLabel(monster) {
-  return monster.name.startsWith("Wild ") ? monster.name : `Wild ${monster.name}`;
-}
-
-function updateHpUI() {
-  const playerPercent = `${Math.max(0, player.hp / player.maxHp * 100)}%`;
-  playerHpSummary.textContent = `${player.hp} / ${player.maxHp}`;
-  playerHpBar.style.width = playerPercent;
-  battlePlayerHpSummary.textContent = `${player.hp} / ${player.maxHp}`;
-  battlePlayerHpBar.style.width = playerPercent;
-
-  if (!currentMonster) {
-    const monsterPercent = `${Math.max(0, enemyHp / 18 * 100)}%`;
-    slimeHpSummary.textContent = `${enemyHp} / 18`;
-    slimeHpBar.style.width = monsterPercent;
-    return;
-  }
-  const monsterPercent = `${Math.max(0, enemyHp / currentMonster.maxHp * 100)}%`;
-  slimeHpSummary.textContent = `${enemyHp} / ${currentMonster.maxHp}`;
-  slimeHpBar.style.width = monsterPercent;
-}
-
-function startBattle(monsterId) {
-  if (battleOpen || menuOpen || dialogueOpen) return;
-  currentMonster = monsterId
-    ? monsterDatabase[monsterId]
-    : selectEncounterMonster();
-  if (!currentMonster) currentMonster = monsterDatabase.slime;
-  battleOpen = true;
-  enemyTurn = false;
-  battleOutcome = null;
-  battleRewardsClaimed = false;
-  enemyHp = currentMonster.maxHp;
-  tallGrassDistance = 0;
-  keys.clear();
-  battleScreen.hidden = false;
-  battleScreen.classList.add("encounter-flash");
-  const enemyLabel = getEnemyLabel(currentMonster);
-  monsterName.textContent = enemyLabel;
-  monsterAvatar.className = `monster-avatar ${currentMonster.visual}`;
-  monsterAvatar.setAttribute("aria-label", enemyLabel);
-  battleMessage.textContent = `A ${enemyLabel} appeared!`;
-  basicAttackButton.hidden = false;
-  basicAttackButton.disabled = false;
-  basicAttackButton.textContent = "Basic Attack";
-  battlePotionButton.hidden = false;
-  updateBattlePotionButton();
-  battleReturnButton.hidden = true;
-  updateHpUI();
-  window.setTimeout(() => battleScreen.classList.remove("encounter-flash"), 180);
-}
-
-function playerBasicAttack() {
-  if (!currentMonster) return;
-  if (!battleOpen || enemyTurn || battleOutcome) return;
-  enemyTurn = true;
-  basicAttackButton.disabled = true;
-  updateBattlePotionButton();
-  enemyHp = Math.max(0, enemyHp - player.attackDamage);
-  updateHpUI();
-
-  if (enemyHp === 0) {
-    battleOutcome = "victory";
-    enemyTurn = false;
-    let droppedItems = [];
-    if (!battleRewardsClaimed) {
-      battleRewardsClaimed = true;
-      player.gold += currentMonster.goldReward;
-      awardXp(currentMonster.xpReward);
-      droppedItems = rollItemDrops(currentMonster);
-    }
-    const enemyLabel = getEnemyLabel(currentMonster);
-    battleMessage.textContent =
-      `Victory! The ${enemyLabel} was defeated. ` +
-      `You gained ${currentMonster.goldReward} Gold and ${currentMonster.xpReward} XP.` +
-      (droppedItems.length ? ` Item drop: ${droppedItems.join(", ")}!` : "");
-    updatePlayerProgressUI();
-    basicAttackButton.hidden = true;
-    battlePotionButton.hidden = true;
-    battleReturnButton.hidden = false;
-    battleReturnButton.textContent = "Return to Exploration";
-    saveProgress();
-    return;
-  }
-
-  battleMessage.textContent = `You hit the ${getEnemyLabel(currentMonster)} for ${player.attackDamage} damage.`;
-  scheduleEnemyTurn();
-}
-
-function scheduleEnemyTurn() {
-  window.setTimeout(() => {
-    if (!battleOpen || battleOutcome) return;
-    player.hp = Math.max(0, player.hp - currentMonster.attackDamage);
+  const result = consumePotion(player, inventory, itemDatabase);
+  if (result.used) {
     updateHpUI();
-
-    if (player.hp === 0) {
-      battleOutcome = "defeat";
-      enemyTurn = false;
-      battleMessage.textContent = `Defeat! The ${getEnemyLabel(currentMonster)} defeated the Adventurer.`;
-      basicAttackButton.hidden = true;
-      battlePotionButton.hidden = true;
-      battleReturnButton.hidden = false;
-      battleReturnButton.textContent = "Return to Exploration";
-    } else {
-      battleMessage.textContent =
-        `The ${getEnemyLabel(currentMonster)} strikes back for ${currentMonster.attackDamage} damage. Your turn!`;
-      enemyTurn = false;
-      basicAttackButton.disabled = false;
-      updateBattlePotionButton();
-    }
-  }, 450);
-}
-
-function endBattle() {
-  if (!battleOpen || !battleOutcome) return;
-  if (battleOutcome === "defeat") player.hp = player.maxHp;
-  battleOpen = false;
-  enemyTurn = false;
-  battleOutcome = null;
-  keys.clear();
-  encounterCooldown = ENCOUNTER_COOLDOWN_SECONDS;
-  tallGrassDistance = 0;
-  battleScreen.hidden = true;
-  basicAttackButton.disabled = false;
-  battlePotionButton.hidden = false;
-  updateBattlePotionButton();
-  updateHpUI();
-  updateNearbyNpc();
-  saveProgress();
-}
-
-function openDialogue() {
-  updateNearbyNpc();
-  if (!nearbyNpc) return;
-  dialogueNpc = nearbyNpc;
-  dialogueLine = 0;
-  dialogueOpen = true;
-  keys.clear();
-  interactionHint.hidden = true;
-  dialogueName.textContent = dialogueNpc.name;
-
-  if (dialogueNpc.name === "Mira") {
-    const questState = questStates.walkBeyondTown;
-    if (questState.status === "available") {
-      dialogueMode = "questOffer";
-      dialogueText.textContent = "A Walk Beyond Town — will you visit the Starting Meadow and return to me?";
-      dialogueContinue.textContent = "Choose an answer";
-      dialogueChoices.hidden = false;
-      dialogueBox.hidden = false;
-      return;
-    }
-    if (questState.status === "active") {
-      if (questState.stage === 2) {
-        dialogueMode = "questComplete";
-        dialogueText.textContent = "You returned safely. Thank you for making the journey.";
-        dialogueContinue.textContent = "Press E to receive 25 Gold and 50 XP";
-      } else if (questState.stage === 1) {
-        dialogueMode = "questActive";
-        dialogueText.textContent = "The meadow is behind you now. Do not forget to return to me.";
-        dialogueContinue.textContent = "Press E to close";
-      } else {
-        dialogueMode = "questActive";
-        dialogueText.textContent = "Leave town and visit the Starting Meadow, then come back to me.";
-        dialogueContinue.textContent = "Press E to close";
-      }
-      dialogueChoices.hidden = true;
-      dialogueBox.hidden = false;
-      return;
-    }
-    if (questState.status === "completed") {
-      dialogueMode = "questCompleted";
-      dialogueText.textContent = "The Walk Beyond Town is complete. Thank you for helping me.";
-      dialogueContinue.textContent = "Press E to close";
-      dialogueChoices.hidden = true;
-      dialogueBox.hidden = false;
-      return;
-    }
+    updateBattlePotionButton();
+    if (!isBattleOpen()) persistProgress();
   }
-
-  dialogueMode = "normal";
-  dialogueChoices.hidden = true;
-  dialogueText.textContent = dialogueNpc.dialogue[dialogueLine];
-  dialogueContinue.textContent = dialogueNpc.dialogue.length > 1 ? "Press E to continue" : "Press E to close";
-  dialogueBox.hidden = false;
-}
-
-function acceptWalkBeyondTown() {
-  const questState = questStates.walkBeyondTown;
-  if (questState.status !== "available") return;
-  questState.status = "active";
-  questState.stage = 0;
-  dialogueChoices.hidden = true;
-  dialogueText.textContent = "Quest accepted: visit the Starting Meadow, then return to me.";
-  dialogueContinue.textContent = "Press E to close";
-  dialogueMode = "questActive";
-  updatePlayerProgressUI();
-  renderQuestMenu();
-  saveProgress();
-}
-
-function declineWalkBeyondTown() {
-  questStates.walkBeyondTown.status = "available";
-  closeDialogue();
+  return result;
 }
 
 function completeWalkBeyondTown() {
-  const questState = questStates.walkBeyondTown;
-  if (questState.status !== "active" || questState.rewardsClaimed) return;
-  if (questState.stage !== 2) return;
-  questState.status = "completed";
-  questState.rewardsClaimed = true;
-  player.gold += quests.walkBeyondTown.goldReward;
-  awardXp(quests.walkBeyondTown.xpReward);
+  const rewards = completeQuest("walkBeyondTown");
+  if (!rewards) return;
+
+  player.gold += rewards.goldReward;
+  awardXp(rewards.xpReward);
   updatePlayerProgressUI();
   renderQuestMenu();
-  saveProgress();
+  persistProgress();
 }
 
 function updateQuestObjectives(mapKey) {
-  const questState = questStates.walkBeyondTown;
-  if (questState.status !== "active") return;
-
-  if (mapKey === "meadow" && questState.stage === 0) {
-    questState.stage = 1;
-  } else if (mapKey === "town" && questState.stage === 1) {
-    questState.stage = 2;
-  }
+  updateQuestProgress(mapKey);
   updatePlayerProgressUI();
 }
 
-function advanceDialogue() {
-  if (!dialogueNpc) return;
-  if (dialogueMode === "questOffer") return;
-  if (dialogueMode === "questComplete") {
-    completeWalkBeyondTown();
-    closeDialogue();
-    return;
-  }
-  if (dialogueMode === "questActive" || dialogueMode === "questCompleted") {
-    closeDialogue();
-    return;
-  }
-  if (dialogueLine < dialogueNpc.dialogue.length - 1) {
-    dialogueLine += 1;
-    dialogueText.textContent = dialogueNpc.dialogue[dialogueLine];
-    dialogueContinue.textContent =
-      dialogueLine < dialogueNpc.dialogue.length - 1 ? "Press E to continue" : "Press E to close";
-  } else {
-    closeDialogue();
-  }
+function setMenuOpen(open) {
+  if (isBattleOpen()) return;
+  if (dialogueModule.dialogueState.open) return;
+
+  menuOpen = open;
+  setMenuOpenUI(open);
+  clearKeys();
+  if (!open) dialogueModule.updateNearbyNpc(player, getActiveMapKey(), menuOpen);
+  if (open) uiElements.menuStatus.textContent = "Placeholder menu";
 }
 
-function closeDialogue() {
-  dialogueOpen = false;
-  dialogueNpc = null;
-  dialogueLine = 0;
-  dialogueMode = "normal";
-  keys.clear();
-  dialogueBox.hidden = true;
-  dialogueChoices.hidden = true;
-  updateNearbyNpc();
-}
+initUI(
+  {
+    goldValue: document.querySelector("#gold-value"),
+    xpValue: document.querySelector("#xp-value"),
+    playerLevelSummary: document.querySelector("#player-level-summary"),
+    playerHpSummary: document.querySelector("#player-hp-summary"),
+    playerHpBar: document.querySelector("#player-hp-bar"),
+    battlePlayerHpSummary: document.querySelector("#battle-player-hp-summary"),
+    battlePlayerHpBar: document.querySelector("#battle-player-hp-bar"),
+    slimeHpSummary: document.querySelector("#slime-hp-summary"),
+    slimeHpBar: document.querySelector("#slime-hp-bar"),
+    locationLabel: document.querySelector("#location"),
+    coordinatesLabel: document.querySelector("#coordinates"),
+    saveStatus: document.querySelector("#save-status"),
+    menuStatus: document.querySelector("#menu-status"),
+    levelUpNotification: document.querySelector("#level-up-notification"),
+    objectiveTitle: document.querySelector(".objective-card strong"),
+    objectiveText: document.querySelector(".objective-card p"),
+    battleScreen: document.querySelector("#battle-screen"),
+    battleMessage: document.querySelector("#battle-message"),
+    basicAttackButton: document.querySelector("#basic-attack-button"),
+    battlePotionButton: document.querySelector("#battle-potion-button"),
+    battleReturnButton: document.querySelector("#battle-return-button"),
+    monsterName: document.querySelector("#monster-name"),
+    monsterAvatar: document.querySelector("#monster-avatar"),
+    menuButton: document.querySelector("#menu-button"),
+    footerMenuButton: document.querySelector("#menu-button-footer"),
+    menuCloseButton: document.querySelector("#menu-close"),
+    mainMenu: document.querySelector("#main-menu"),
+    interactionHint: document.querySelector("#interaction-hint"),
+    dialogueBox: document.querySelector("#dialogue-box"),
+    dialogueName: document.querySelector("#dialogue-name"),
+    dialogueText: document.querySelector("#dialogue-text"),
+    dialogueContinue: document.querySelector("#dialogue-continue"),
+    dialogueChoices: document.querySelector("#dialogue-choices"),
+    questAcceptButton: document.querySelector("#quest-accept"),
+    questDeclineButton: document.querySelector("#quest-decline"),
+    newGameButton: document.querySelector("[data-new-game]")
+  },
+  {
+    getPlayer: () => player,
+    getQuestStates: () => questStates,
+    getInventory: () => inventory,
+    getItemDatabase: () => itemDatabase,
+    getCurrentMonster: () => combatModule.battleState.currentMonster,
+    getEnemyHp: () => combatModule.battleState.enemyHp,
+    isEnemyTurn: () => combatModule.battleState.enemyTurn,
+    getBattleOutcome: () => combatModule.battleState.outcome,
+    renderQuestMenu,
+    renderCharacterMenu,
+    renderInventoryMenu,
+    startNewGame: handleNewGame,
+    acceptQuest: dialogueActions.acceptQuest,
+    declineQuest: dialogueActions.declineQuest,
+    playerBasicAttack: combatActions.playerBasicAttack,
+    useBattlePotion: combatActions.useBattlePotion,
+    endBattle: combatActions.endBattle,
+    setMenuOpen,
+    saveProgress: persistProgress,
+    consumeHealingPotion,
+    getMenuOpen: () => menuOpen
+  }
+);
 
-window.addEventListener("keydown", (event) => {
-  const key = event.key.toLowerCase();
-  if (battleOpen) {
-    event.preventDefault();
-    return;
-  }
-  if (key === "escape" || key === "m") {
-    event.preventDefault();
-    if (event.repeat) return;
-    if (dialogueOpen && key === "escape") {
-      closeDialogue();
-      return;
-    }
-    if (dialogueOpen) return;
-    setMenuOpen(!menuOpen);
-    return;
-  }
-  if (key === "e" && !event.repeat) {
-    event.preventDefault();
-    if (dialogueOpen) {
-      advanceDialogue();
-    } else if (!menuOpen) {
-      openDialogue();
-    }
-    return;
-  }
-  if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
-    event.preventDefault();
-    if (!menuOpen && !suppressedKeys.has(key)) keys.add(key);
+dialogueModule.initDialogue(uiElements, {
+  getQuestStates: () => questStates,
+  getPlayer: () => player,
+  getActiveMapKey,
+  getMenuOpen: () => menuOpen,
+  updatePlayerProgressUI,
+  renderQuestMenu,
+  saveProgress: persistProgress,
+  onQuestComplete: completeWalkBeyondTown
+});
+
+combatModule.initCombat(uiElements, {
+  getPlayer: () => player,
+  getInventory: () => inventory,
+  getItemDatabase: () => itemDatabase,
+  getMonsterDatabase: () => monsterDatabase,
+  awardXp,
+  consumeHealingPotion,
+  updateBattlePotionButton,
+  onUpdateUI: updateHpUI,
+  onSaveProgress: persistProgress,
+  onBattleEnd: () => {
+    clearKeys();
+    setEncounterCooldown(ENCOUNTER_COOLDOWN_SECONDS);
+    resetTallGrassDistance();
+    dialogueModule.updateNearbyNpc(player, getActiveMapKey(), menuOpen);
   }
 });
-window.addEventListener("keyup", (event) => {
-  const key = event.key.toLowerCase();
-  keys.delete(key);
-  suppressedKeys.delete(key);
-  if (!battleOpen && keys.size === 0 &&
-      ["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
-    saveProgress();
-  }
+
+initWorld({
+  getPlayer: () => player,
+  getDialogueOpen: dialogueActions.isDialogueOpen,
+  getMenuOpen: () => menuOpen,
+  getBattleOpen: isBattleOpen,
+  getMovementVector,
+  getKeys,
+  suppressKeys: (keySet) => keySet.forEach((key) => suppressKey(key)),
+  clearKeys,
+  closeDialogue: dialogueActions.closeDialogue,
+  startBattle: () => combatModule.startBattle(),
+  onMapTransition: (targetMap) => setLocation(targetMap.name),
+  updateQuestObjectives,
+  saveProgress: persistProgress
 });
-window.addEventListener("blur", () => {
-  keys.clear();
-  suppressedKeys.clear();
-  saveProgress();
+
+setupInput({
+  isBattleOpen,
+  isDialogueOpen: dialogueActions.isDialogueOpen,
+  getMenuOpen: () => menuOpen,
+  setMenuOpen,
+  closeDialogue: dialogueActions.closeDialogue,
+  advanceDialogue: dialogueActions.advanceDialogue,
+  openDialogue: () => dialogueActions.openDialogue(player, getActiveMapKey(), menuOpen),
+  saveProgress: persistProgress
 });
-window.addEventListener("pagehide", saveProgress);
-
-function isSolidAt(worldX, worldY) {
-  return isSolidAtInMap(activeMap, TILE, worldX, worldY);
-}
-
-function canOccupy(x, y) {
-  return canOccupyInMap(activeMap, TILE, player, x, y);
-}
-
-function checkMapTransition() {
-  if (battleOpen) return;
-  if (transitionCooldown > 0) return;
-  const col = Math.floor(player.x / TILE);
-  const row = Math.floor(player.y / TILE);
-
-  for (const exit of activeMap.exits) {
-    if (row === exit.row && col >= exit.colMin && col <= exit.colMax) {
-      if (dialogueOpen) closeDialogue();
-      const targetMap = maps[exit.target];
-      keys.forEach((key) => suppressedKeys.add(key));
-      keys.clear();
-      transitionCooldown = 0.5;
-      activeMapKey = exit.target;
-      activeMap = targetMap;
-      player.x = exit.spawn.x;
-      player.y = exit.spawn.y;
-      locationLabel.textContent = targetMap.name;
-      coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
-      updateQuestObjectives(exit.target);
-      saveProgress();
-      return;
-    }
-  }
-}
-
-function update(dt) {
-  if (transitionCooldown > 0) {
-    transitionCooldown = Math.max(0, transitionCooldown - dt);
-  }
-  if (encounterCooldown > 0) {
-    encounterCooldown = Math.max(0, encounterCooldown - dt);
-  }
-
-  let dx = 0;
-  let dy = 0;
-  if (!menuOpen && !dialogueOpen && !battleOpen) {
-    if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
-    if (keys.has("d") || keys.has("arrowright")) dx += 1;
-    if (keys.has("w") || keys.has("arrowup")) dy -= 1;
-    if (keys.has("s") || keys.has("arrowdown")) dy += 1;
-  }
-
-  // Normalize diagonal movement so it isn't faster.
-  if (dx !== 0 && dy !== 0) {
-    const length = Math.hypot(dx, dy);
-    dx /= length;
-    dy /= length;
-  }
-
-  const stepX = dx * PLAYER_SPEED * dt;
-  const stepY = dy * PLAYER_SPEED * dt;
-
-  const previousX = player.x;
-  const previousY = player.y;
-
-  // Separate axis checks allow sliding along walls and trees.
-  if (canOccupy(player.x + stepX, player.y)) player.x += stepX;
-  if (canOccupy(player.x, player.y + stepY)) player.y += stepY;
-
-  checkMapTransition();
-  if (!battleOpen && activeMapKey === "meadow" && !menuOpen && !dialogueOpen) {
-    const moved = Math.hypot(player.x - previousX, player.y - previousY);
-    const col = Math.floor(player.x / TILE);
-    const row = Math.floor(player.y / TILE);
-    const tile = activeMap.world[row] ? activeMap.world[row][col] : null;
-
-    if (tile === "tallgrass" && moved > 0) {
-      tallGrassDistance += moved;
-      if (shouldCheckEncounter(tallGrassDistance, encounterCooldown)) {
-        tallGrassDistance = 0;
-        startBattle();
-      }
-    } else {
-      tallGrassDistance = 0;
-    }
-  }
-  updateNearbyNpc();
-  coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
-}
 
 function drawTile(type, x, y) {
   if (type === "grass") {
@@ -1004,6 +296,7 @@ function drawTile(type, x, y) {
 }
 
 function render() {
+  const activeMap = getActiveMap();
   const viewW = canvas.width;
   const viewH = canvas.height;
   const cameraX = Math.max(0, Math.min(player.x - viewW / 2, activeMap.cols * TILE - viewW));
@@ -1023,7 +316,7 @@ function render() {
     }
   }
 
-  if (activeMapKey === "town") {
+  if (getActiveMapKey() === "town") {
     for (const npc of townNpcs) {
       const npcX = Math.round(npc.col * TILE + TILE / 2 - cameraX);
       const npcY = Math.round(npc.row * TILE + TILE / 2 - cameraY);
@@ -1053,6 +346,13 @@ function render() {
   ctx.fillRect(px - 3, py + 1, 6, 4);
 }
 
+function update(dt) {
+  reduceCooldowns(dt);
+  updatePlayerPosition(dt);
+  dialogueModule.updateNearbyNpc(player, getActiveMapKey(), menuOpen);
+  setCoordinates(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
+}
+
 let previousTime = 0;
 function gameLoop(timestamp) {
   const dt = Math.min((timestamp - previousTime) / 1000 || 0, 0.05);
@@ -1062,8 +362,9 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
-loadProgress();
-locationLabel.textContent = activeMap.name;
-coordinatesLabel.textContent = `${Math.floor(player.x / TILE)}, ${Math.floor(player.y / TILE)}`;
+loadSavedProgress();
+setLocation(getActiveMap().name);
+setCoordinates(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
 updatePlayerProgressUI();
+dialogueModule.updateNearbyNpc(player, getActiveMapKey(), menuOpen);
 requestAnimationFrame(gameLoop);

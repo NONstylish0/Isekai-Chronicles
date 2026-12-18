@@ -1,5 +1,5 @@
 import { selectEncounterMonster } from "./world/encounters.js";
-import { rollItemDrops, getEnemyLabel } from "./combat-helpers.js";
+import { startBattleUI } from "./ui-battle.js";
 
 export const battleState = {
   open: false,
@@ -98,21 +98,8 @@ export function startBattle(monsterId) {
   battleState.enemyHp = battleState.currentMonster.maxHp;
   battleState.tallGrassDistance = 0;
 
-  battleUI.battleScreen.hidden = false;
-  battleUI.battleScreen.classList.add("encounter-flash");
-  const enemyLabel = getEnemyLabel(battleState.currentMonster);
-  battleUI.monsterName.textContent = enemyLabel;
-  battleUI.monsterAvatar.className = `monster-avatar ${battleState.currentMonster.visual}`;
-  battleUI.monsterAvatar.setAttribute("aria-label", enemyLabel);
-  battleUI.battleMessage.textContent = `A ${enemyLabel} appeared!`;
-  battleUI.basicAttackButton.hidden = false;
-  battleUI.basicAttackButton.disabled = false;
-  battleUI.basicAttackButton.textContent = "Basic Attack";
-  battleUI.battlePotionButton.hidden = false;
-  if (callbacks.updateBattlePotionButton) callbacks.updateBattlePotionButton();
-  battleUI.battleReturnButton.hidden = true;
+  startBattleUI(battleState.currentMonster);
   if (callbacks.onUpdateUI) callbacks.onUpdateUI();
-  window.setTimeout(() => battleUI.battleScreen.classList.remove("encounter-flash"), 180);
 
   return true;
 }

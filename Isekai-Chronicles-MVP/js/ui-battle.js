@@ -1,5 +1,5 @@
 import { uiElements, callbacks } from "./ui.js";
-import { updateHpUI } from "./ui-progress.js";
+import { updateHpUI, updateBattlePotionButton } from "./ui-progress.js";
 
 export function setBattleMessage(text) {
   if (uiElements.battleMessage) uiElements.battleMessage.textContent = text;

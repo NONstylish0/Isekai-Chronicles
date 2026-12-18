@@ -1,4 +1,3 @@
-import { itemDatabase } from "./data/monster-data.js";
 import { addItem } from "./inventory.js";
 
 export function getEnemyLabel(monster) {

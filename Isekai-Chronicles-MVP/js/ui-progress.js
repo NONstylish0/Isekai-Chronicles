@@ -40,14 +40,16 @@ export function updateHpUI() {
   if (uiElements.battlePlayerHpBar) uiElements.battlePlayerHpBar.style.width = playerPercent;
 
   if (!currentMonster) {
-    const monsterPercent = `${Math.max(0, (callbacks.getEnemyHp?.() || 18) / 18 * 100)}%`;
-    if (uiElements.slimeHpSummary) uiElements.slimeHpSummary.textContent = `${callbacks.getEnemyHp?.() || 18} / 18`;
+    const enemyHp = callbacks.getEnemyHp?.() ?? 18;
+    const monsterPercent = `${Math.max(0, enemyHp / 18 * 100)}%`;
+    if (uiElements.slimeHpSummary) uiElements.slimeHpSummary.textContent = `${enemyHp} / 18`;
     if (uiElements.slimeHpBar) uiElements.slimeHpBar.style.width = monsterPercent;
     return;
   }
 
-  const monsterPercent = `${Math.max(0, (callbacks.getEnemyHp?.() || currentMonster.maxHp) / currentMonster.maxHp * 100)}%`;
-  if (uiElements.slimeHpSummary) uiElements.slimeHpSummary.textContent = `${callbacks.getEnemyHp?.() || currentMonster.maxHp} / ${currentMonster.maxHp}`;
+  const enemyHp = callbacks.getEnemyHp?.() ?? currentMonster.maxHp;
+  const monsterPercent = `${Math.max(0, enemyHp / currentMonster.maxHp * 100)}%`;
+  if (uiElements.slimeHpSummary) uiElements.slimeHpSummary.textContent = `${enemyHp} / ${currentMonster.maxHp}`;
   if (uiElements.slimeHpBar) uiElements.slimeHpBar.style.width = monsterPercent;
 }
 

@@ -1,5 +1,6 @@
 import { battleState, battleUI, callbacks } from "./combat.js";
 import { rollItemDrops, getEnemyLabel } from "./combat-helpers.js";
+import { victoryUI, defeatUI, endBattleUI } from "./ui-battle.js";
 
 export function playerBasicAttack() {
   if (!battleState.currentMonster) return;
@@ -38,19 +39,9 @@ function handleVictory() {
     droppedItems = rollItemDrops(battleState.currentMonster, inventory, itemDatabase);
   }
 
-  const enemyLabel = getEnemyLabel(battleState.currentMonster);
-  battleUI.battleMessage.textContent =
-    `Victory! The ${enemyLabel} was defeated. ` +
-    `You gained ${battleState.currentMonster.goldReward} Gold and ${battleState.currentMonster.xpReward} XP.` +
-    (droppedItems.length ? ` Item drop: ${droppedItems.join(", ")}!` : "");
-
+  victoryUI(battleState.currentMonster, droppedItems);
   if (callbacks.onUpdateUI) callbacks.onUpdateUI();
   if (callbacks.onSaveProgress) callbacks.onSaveProgress();
-
-  battleUI.basicAttackButton.hidden = true;
-  battleUI.battlePotionButton.hidden = true;
-  battleUI.battleReturnButton.hidden = false;
-  battleUI.battleReturnButton.textContent = "Return to Exploration";
 }
 
 function scheduleEnemyTurn() {
@@ -77,12 +68,7 @@ function scheduleEnemyTurn() {
 function handleDefeat() {
   battleState.outcome = "defeat";
   battleState.enemyTurn = false;
-  const currentMonster = battleState.currentMonster;
-  battleUI.battleMessage.textContent = `Defeat! The ${getEnemyLabel(currentMonster)} defeated the Adventurer.`;
-  battleUI.basicAttackButton.hidden = true;
-  battleUI.battlePotionButton.hidden = true;
-  battleUI.battleReturnButton.hidden = false;
-  battleUI.battleReturnButton.textContent = "Return to Exploration";
+  defeatUI(battleState.currentMonster);
 }
 
 export function useBattlePotion() {
@@ -115,11 +101,7 @@ export function endBattle() {
   battleState.enemyHp = 18;
   battleState.rewardsClaimed = false;
 
-  battleUI.battleScreen.hidden = true;
-  battleUI.basicAttackButton.disabled = false;
-  battleUI.battlePotionButton.hidden = false;
-  if (callbacks.updateBattlePotionButton) callbacks.updateBattlePotionButton();
-  if (callbacks.onUpdateUI) callbacks.onUpdateUI();
+  endBattleUI();
 
   if (callbacks.onBattleEnd) callbacks.onBattleEnd();
   if (callbacks.onSaveProgress) callbacks.onSaveProgress();

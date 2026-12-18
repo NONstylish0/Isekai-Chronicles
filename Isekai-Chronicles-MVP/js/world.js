@@ -1,8 +1,8 @@
-import { maps } from "./maps.js";
-import { canOccupy } from "./collision.js";
-import { getCameraPosition } from "./camera.js";
-import { shouldCheckEncounter } from "./encounters.js";
-import { TILE_SIZE, PLAYER_SPEED, CANVAS_WIDTH, CANVAS_HEIGHT, ENCOUNTER_COOLDOWN_SECONDS, ENCOUNTER_DISTANCE_THRESHOLD, ENCOUNTER_PROBABILITY } from "./core/constants.js";
+import { maps } from "./world/maps.js";
+import { canOccupy } from "./world/collision.js";
+import { getCameraPosition } from "./world/camera.js";
+import { shouldCheckEncounter } from "./world/encounters.js";
+import { TILE_SIZE, PLAYER_SPEED, CANVAS_WIDTH, CANVAS_HEIGHT } from "./core/constants.js";
 
 let worldState = {
   activeMapKey: "meadow",
@@ -17,6 +17,11 @@ let callbacks = {
   getDialogueOpen: null,
   getMenuOpen: null,
   getBattleOpen: null,
+  getMovementVector: null,
+  getKeys: null,
+  suppressKeys: null,
+  clearKeys: null,
+  closeDialogue: null,
   updateQuestObjectives: null,
   setSaveStatus: null,
   saveProgress: null,
@@ -39,6 +44,13 @@ export function getActiveMap() {
 
 export function getActiveMapKey() {
   return worldState.activeMapKey;
+}
+
+export function setActiveMapKey(mapKey) {
+  if (!maps[mapKey]) return false;
+  worldState.activeMapKey = mapKey;
+  worldState.activeMap = maps[mapKey];
+  return true;
 }
 
 export function getTransitionCooldown() {
@@ -150,11 +162,9 @@ function checkEncounters(previousX, previousY) {
 
   if (tile === "tallgrass") {
     worldState.tallGrassDistance += moved;
-    if (worldState.tallGrassDistance >= ENCOUNTER_DISTANCE_THRESHOLD && worldState.encounterCooldown === 0) {
+    if (shouldCheckEncounter(worldState.tallGrassDistance, worldState.encounterCooldown)) {
       worldState.tallGrassDistance = 0;
-      if (Math.random() < ENCOUNTER_PROBABILITY) {
-        callbacks.startBattle?.();
-      }
+      callbacks.startBattle?.();
     }
   } else {
     worldState.tallGrassDistance = 0;

@@ -1,74 +1,50 @@
-import { dialogueState, dialogueUI, callbacks } from "./dialogue.js";
-import { townNpcs } from "./data/npc-data.js";
-import { quests } from "./data/quest-data.js";
+import { dialogueState, dialogueUI, callbacks, updateNearbyNpc } from "./dialogue.js";
+import { openDialogueUI, closeDialogueUI } from "./ui-dialogue.js";
 
 export function openDialogue(player, activeMapKey, menuOpen) {
-  // First update nearby NPC
-  let nearestDistance = 31;
-  let nearestNpc = null;
-  if (activeMapKey === "town" && !dialogueState.open && !menuOpen) {
-    for (const npc of townNpcs) {
-      const npcX = npc.col * 16 + 16 / 2;
-      const npcY = npc.row * 16 + 16 / 2;
-      const distance = Math.hypot(player.x - npcX, player.y - npcY);
-      if (distance < nearestDistance) {
-        nearestDistance = distance;
-        nearestNpc = npc;
-      }
-    }
-  }
+  const nearbyNpc = updateNearbyNpc(player, activeMapKey, menuOpen);
+  if (!nearbyNpc) return false;
 
-  if (!nearestNpc) return false;
-
-  dialogueState.npc = nearestNpc;
+  dialogueState.npc = nearbyNpc;
   dialogueState.line = 0;
   dialogueState.open = true;
-  dialogueUI.interactionHint.hidden = true;
-  dialogueUI.dialogueName.textContent = nearestNpc.name;
 
   const questState = callbacks.getQuestStates().walkBeyondTown;
 
-  if (nearestNpc.name === "Mira") {
+  if (nearbyNpc.name === "Mira") {
     if (questState.status === "available") {
       dialogueState.mode = "questOffer";
-      dialogueUI.dialogueText.textContent = "A Walk Beyond Town — will you visit the Starting Meadow and return to me?";
-      dialogueUI.dialogueContinue.textContent = "Choose an answer";
-      dialogueUI.dialogueChoices.hidden = false;
-      dialogueUI.dialogueBox.hidden = false;
+      openDialogueUI(nearbyNpc, "questOffer", "A Walk Beyond Town — will you visit the Starting Meadow and return to me?", "Choose an answer", true);
       return true;
     }
     if (questState.status === "active") {
-      dialogueState.mode = "questActive";
-      dialogueUI.dialogueChoices.hidden = true;
-      dialogueUI.dialogueBox.hidden = false;
       if (questState.stage === 2) {
         dialogueState.mode = "questComplete";
-        dialogueUI.dialogueText.textContent = "You returned safely. Thank you for making the journey.";
-        dialogueUI.dialogueContinue.textContent = "Press E to receive 25 Gold and 50 XP";
+        openDialogueUI(nearbyNpc, "questComplete", "You returned safely. Thank you for making the journey.", "Press E to receive 25 Gold and 50 XP", false);
       } else if (questState.stage === 1) {
-        dialogueUI.dialogueText.textContent = "The meadow is behind you now. Do not forget to return to me.";
-        dialogueUI.dialogueContinue.textContent = "Press E to close";
+        dialogueState.mode = "questActive";
+        openDialogueUI(nearbyNpc, "questActive", "The meadow is behind you now. Do not forget to return to me.", "Press E to close", false);
       } else {
-        dialogueUI.dialogueText.textContent = "Leave town and visit the Starting Meadow, then come back to me.";
-        dialogueUI.dialogueContinue.textContent = "Press E to close";
+        dialogueState.mode = "questActive";
+        openDialogueUI(nearbyNpc, "questActive", "Leave town and visit the Starting Meadow, then come back to me.", "Press E to close", false);
       }
       return true;
     }
     if (questState.status === "completed") {
       dialogueState.mode = "questCompleted";
-      dialogueUI.dialogueChoices.hidden = true;
-      dialogueUI.dialogueText.textContent = "The Walk Beyond Town is complete. Thank you for helping me.";
-      dialogueUI.dialogueContinue.textContent = "Press E to close";
-      dialogueUI.dialogueBox.hidden = false;
+      openDialogueUI(nearbyNpc, "questCompleted", "The Walk Beyond Town is complete. Thank you for helping me.", "Press E to close", false);
       return true;
     }
   }
 
   dialogueState.mode = "normal";
-  dialogueUI.dialogueChoices.hidden = true;
-  dialogueUI.dialogueText.textContent = nearestNpc.dialogue[dialogueState.line];
-  dialogueUI.dialogueContinue.textContent = nearestNpc.dialogue.length > 1 ? "Press E to continue" : "Press E to close";
-  dialogueUI.dialogueBox.hidden = false;
+  openDialogueUI(
+    nearbyNpc,
+    "normal",
+    nearbyNpc.dialogue[dialogueState.line],
+    nearbyNpc.dialogue.length > 1 ? "Press E to continue" : "Press E to close",
+    false
+  );
   return true;
 }
 
@@ -130,14 +106,13 @@ export function closeDialogue() {
   dialogueState.npc = null;
   dialogueState.line = 0;
   dialogueState.mode = "normal";
-  dialogueUI.dialogueBox.hidden = true;
-  dialogueUI.dialogueChoices.hidden = true;
-  
+  closeDialogueUI();
+
   if (callbacks.getPlayer) {
     const player = callbacks.getPlayer();
     const activeMapKey = callbacks.getActiveMapKey ? callbacks.getActiveMapKey() : "meadow";
     const menuOpen = callbacks.getMenuOpen ? callbacks.getMenuOpen() : false;
-    // Update nearby NPC will be called from main game loop
+    updateNearbyNpc(player, activeMapKey, menuOpen);
   }
 }
 

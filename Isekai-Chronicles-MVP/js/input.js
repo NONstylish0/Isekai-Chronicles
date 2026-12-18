@@ -63,7 +63,6 @@ export function setupInput(callbacks) {
 
 export function clearKeys() {
   keys.clear();
-  suppressedKeys.clear();
 }
 
 export function suppressKey(key) {

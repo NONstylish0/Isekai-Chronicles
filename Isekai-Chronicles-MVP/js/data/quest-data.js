@@ -13,3 +13,6 @@ export const questDefinitions = {
     xpReward: 50
   }
 };
+
+// Older modules import this list as "quests".
+export const quests = questDefinitions;
