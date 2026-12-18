@@ -1,4 +1,4 @@
-import { SAVE_VERSION, TILE_SIZE } from "./core/constants.js";
+import { SAVE_VERSION, TILE_SIZE, MAP_SCENERY_BUFFER } from "./core/constants.js";
 import { isValidSavedPosition } from "./world/collision.js";
 import { xpRequiredForNextLevel } from "./player.js";
 import { questDefinitions } from "./data/quest-data.js";
@@ -24,9 +24,22 @@ export function normalizeSaveData(data, player, maps, itemDatabase, questStates)
   const mapKey = hasOwn(worldData, "mapKey") ? worldData.mapKey : "town";
   if (typeof mapKey !== "string" || !hasOwn(maps, mapKey)) return null;
   const map = maps[mapKey];
-  const x = savedCoordinate(worldData, "x", map.spawn.x);
-  const y = savedCoordinate(worldData, "y", map.spawn.y);
-  if (x === null || y === null || !isValidSavedPosition(map, TILE_SIZE, x, y)) return null;
+  // Saves made before the scenery buffer have no "buffer" value. Their positions
+  // are in the old core coordinates, so move them inward by the buffer size.
+  const savedBuffer = hasOwn(worldData, "buffer") ? worldData.buffer : 0;
+  if (savedBuffer !== 0 && savedBuffer !== MAP_SCENERY_BUFFER) return null;
+  const shiftPixels = (MAP_SCENERY_BUFFER - savedBuffer) * TILE_SIZE;
+  const savedX = savedCoordinate(worldData, "x", map.spawn.x - shiftPixels);
+  const savedY = savedCoordinate(worldData, "y", map.spawn.y - shiftPixels);
+  if (savedX === null || savedY === null) return null;
+  let x = savedX + shiftPixels;
+  let y = savedY + shiftPixels;
+  if (!isValidSavedPosition(map, TILE_SIZE, x, y)) {
+    if (savedBuffer === MAP_SCENERY_BUFFER) return null;
+    // An old save may now stand on new border scenery. Start it at the map spawn.
+    x = map.spawn.x;
+    y = map.spawn.y;
+  }
 
   const loadedInventory = {};
   for (const itemId of Object.keys(itemDatabase)) {

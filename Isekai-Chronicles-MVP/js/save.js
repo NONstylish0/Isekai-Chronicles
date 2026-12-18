@@ -1,4 +1,4 @@
-import { SAVE_VERSION, SAVE_STORAGE_KEY } from "./core/constants.js";
+import { SAVE_VERSION, SAVE_STORAGE_KEY, MAP_SCENERY_BUFFER } from "./core/constants.js";
 
 export function createSaveData(player, inventory, questStates, activeMapKey, maps, itemDatabase) {
   const savedInventory = {};
@@ -27,7 +27,8 @@ export function createSaveData(player, inventory, questStates, activeMapKey, map
     world: {
       mapKey: activeMapKey,
       x: player.x,
-      y: player.y
+      y: player.y,
+      buffer: MAP_SCENERY_BUFFER
     }
   };
 }

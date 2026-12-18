@@ -31,7 +31,9 @@ No build tools, packages, or internet connection are required.
 - Versioned local save data for player progress, inventory, quest state, and location
 - Confirmation-protected New Game / Reset option
 - Camera follows the player
-- Collision with trees, rocks, buildings, and world boundaries
+- Natural map borders: stone walls and fences around Fantasy Town, cliffs and a river with a wooden bridge in the meadow, and tree clusters in forests
+- A 3-tile non-walkable scenery buffer around every map so the camera never shows a flat edge
+- Collision with trees, rocks, bushes, buildings, walls, fences, cliffs, water, and world boundaries
 - Diagonal movement normalization
 
 ## Current limitations

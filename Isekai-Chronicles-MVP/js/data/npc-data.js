@@ -1,8 +1,8 @@
 export const townNpcs = [
   {
     name: "Mira",
-    col: 12,
-    row: 10,
+    col: 15,
+    row: 13,
     color: "#c88bd1",
     dialogue: [
       "Welcome to Fantasy Town, traveler.",
@@ -11,8 +11,8 @@ export const townNpcs = [
   },
   {
     name: "Rowan",
-    col: 18,
-    row: 10,
+    col: 21,
+    row: 13,
     color: "#83b9d8",
     dialogue: [
       "I keep watch over the town crossroads.",
@@ -21,8 +21,8 @@ export const townNpcs = [
   },
   {
     name: "Elian",
-    col: 15,
-    row: 13,
+    col: 18,
+    row: 16,
     color: "#d6b06d",
     dialogue: [
       "The old buildings have stood here for many seasons.",
@@ -31,8 +31,8 @@ export const townNpcs = [
   },
   {
     name: "Tomas",
-    col: 15,
-    row: 10,
+    col: 18,
+    row: 13,
     color: "#c9a36b",
     dialogue: [
       "The town has grown a lot this year.",
@@ -41,8 +41,8 @@ export const townNpcs = [
   },
   {
     name: "Lena",
-    col: 34,
-    row: 10,
+    col: 37,
+    row: 13,
     color: "#8fc79a",
     dialogue: [
       "The pond in the south quarter is a quiet spot.",

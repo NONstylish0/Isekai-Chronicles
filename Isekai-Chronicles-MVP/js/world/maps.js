@@ -1,4 +1,4 @@
-import { TILE_SIZE } from "../core/constants.js";
+import { TILE_SIZE, MAP_SCENERY_BUFFER } from "../core/constants.js";
 
 const MEADOW_COLS = 40;
 const MEADOW_ROWS = 28;
@@ -8,6 +8,60 @@ const WOODS_COLS = 32;
 const WOODS_ROWS = 26;
 const FOREST_COLS = 32;
 const FOREST_ROWS = 24;
+
+// Every map has a ring of non-walkable scenery around its playable core.
+// The core keeps its old tile coordinates, then moves inward by this many tiles.
+const SCENERY_BUFFER = MAP_SCENERY_BUFFER;
+
+// Shift an old core tile column or row to its new place inside the buffered map.
+const shift = (value) => value + SCENERY_BUFFER;
+
+function tileCenter(col, row) {
+  return {
+    x: shift(col) * TILE_SIZE + TILE_SIZE / 2,
+    y: shift(row) * TILE_SIZE + TILE_SIZE / 2
+  };
+}
+
+// North-south exits also cover the trail tiles that run into the scenery buffer,
+// so the player always leaves the map before reaching the buffer.
+function exitRows(rows, colMin, colMax, target, spawn) {
+  return rows.map((row) => ({ row, colMin, colMax, target, spawn }));
+}
+
+// Small deterministic hash so scenery looks varied but never changes between loads.
+function hash01(x, y, seed) {
+  let n = (x * 374761393 + y * 668265263 + seed * 69069) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  n = n ^ (n >>> 16);
+  return (n >>> 0) / 4294967296;
+}
+
+// Staggered 2x2 clusters of trees, bushes and rocks for forest edges.
+function forestClusterTile(x, y, seed, allowRocks = true) {
+  const cluster = hash01(Math.floor(x / 2), Math.floor(y / 2), seed);
+  if (cluster < 0.52) return "tree";
+  if (cluster < 0.72) return "bush";
+  if (allowRocks && cluster < 0.84) return "rock";
+  return "tree";
+}
+
+// Put a core map inside a 3-tile ring of scenery. The ring is filled by sceneryAt(x, y).
+function wrapInSceneryBuffer(coreWorld, coreCols, coreRows, sceneryAt) {
+  const totalCols = coreCols + SCENERY_BUFFER * 2;
+  const totalRows = coreRows + SCENERY_BUFFER * 2;
+  const world = Array.from({ length: totalRows }, (_, y) =>
+    Array.from({ length: totalCols }, (_, x) => sceneryAt(x, y))
+  );
+  for (let y = 0; y < coreRows; y++) {
+    for (let x = 0; x < coreCols; x++) {
+      world[y + SCENERY_BUFFER][x + SCENERY_BUFFER] = coreWorld[y][x];
+    }
+  }
+  return world;
+}
+
+// ---------- Starting Meadow ----------
 
 const meadowWorld = Array.from({ length: MEADOW_ROWS }, (_, y) =>
   Array.from({ length: MEADOW_COLS }, (_, x) => {
@@ -39,6 +93,53 @@ for (let y = 14; y <= 20; y++) {
 for (let y = 0; y <= 2; y++) {
   for (let x = 18; x <= 21; x++) meadowWorld[y][x] = "path";
 }
+
+// Meadow edge: rocky cliff ledges in the north and west, a river along the south
+// with a wooden bridge where the path leaves, and tree clusters in the east.
+for (let x = 0; x < MEADOW_COLS; x++) {
+  if (x < 18 || x > 21) meadowWorld[0][x] = "cliff";
+}
+for (let y = 1; y < MEADOW_ROWS; y++) {
+  meadowWorld[y][0] = "cliff";
+  meadowWorld[y][MEADOW_COLS - 1] = forestClusterTile(MEADOW_COLS - 1, y, 7);
+}
+for (let x = 0; x < MEADOW_COLS; x++) {
+  meadowWorld[MEADOW_ROWS - 1][x] = (x >= 18 && x <= 21) ? "bridge" : "river";
+}
+// Sandy river bank on the meadow side of the water.
+for (let x = 1; x < MEADOW_COLS - 1; x++) {
+  if (x < 18 || x > 21) meadowWorld[MEADOW_ROWS - 2][x] = "shore";
+}
+
+const MEADOW_MAP_COLS = MEADOW_COLS + SCENERY_BUFFER * 2;
+const MEADOW_MAP_ROWS = MEADOW_ROWS + SCENERY_BUFFER * 2;
+const meadowRiverTop = shift(MEADOW_ROWS - 1);
+const meadowFarBankRow = meadowRiverTop + SCENERY_BUFFER;
+
+function meadowSceneryTile(x, y) {
+  const onBridge = x >= shift(18) && x <= shift(21);
+  // The river runs on through the whole bottom buffer.
+  if (y > meadowRiverTop && y < meadowFarBankRow) return onBridge ? "bridge" : "river";
+  // The far bank is wood and sand.
+  if (y === meadowFarBankRow) {
+    if (onBridge) return "shore";
+    const bank = hash01(Math.floor(x / 2), 4, 13);
+    if (bank < 0.45) return "tree";
+    if (bank < 0.65) return "bush";
+    return "shore";
+  }
+  // Cliffs along the north and west, tree clusters along the east.
+  if (y < SCENERY_BUFFER || x < SCENERY_BUFFER) return "cliff";
+  return forestClusterTile(x, y, 9, false);
+}
+
+const meadowMap = wrapInSceneryBuffer(meadowWorld, MEADOW_COLS, MEADOW_ROWS, meadowSceneryTile);
+// The north trail goes on into the woods.
+for (let y = 0; y < SCENERY_BUFFER; y++) {
+  for (let x = shift(18); x <= shift(21); x++) meadowMap[y][x] = "path";
+}
+
+// ---------- Fantasy Town ----------
 
 const townWorld = Array.from({ length: TOWN_ROWS }, (_, y) =>
   Array.from({ length: TOWN_COLS }, (_, x) => {
@@ -85,10 +186,6 @@ for (let y = 23; y <= 25; y++) {
   for (let x = 1; x <= TOWN_COLS - 2; x++) townWorld[y][x] = "path";
 }
 
-// East gates: the main road and the south road leave town and lead into Elderwood Forest.
-townWorld[10][TOWN_COLS - 1] = "path";
-townWorld[24][TOWN_COLS - 1] = "path";
-
 addBuilding(30, 3, 3, 5);
 addBuilding(37, 3, 6, 5);
 addBuilding(30, 13, 3, 5);
@@ -125,6 +222,42 @@ for (const [x, y] of [
   [1, 28], [11, 28], [36, 28], [42, 26]
 ]) townWorld[y][x] = "tree";
 for (const [x, y] of [[41, 2], [36, 18], [3, 27]]) townWorld[y][x] = "rock";
+
+// Town edge: low stone walls and wooden fences replace the old tree row.
+for (let y = 0; y < TOWN_ROWS; y++) {
+  townWorld[y][0] = "stonewall";
+  townWorld[y][TOWN_COLS - 1] = "fence";
+}
+for (let x = 0; x < TOWN_COLS; x++) {
+  townWorld[0][x] = "fence";
+  townWorld[TOWN_ROWS - 1][x] = "fence";
+}
+// Keep the north meadow path and the two east forest gates open.
+for (let x = 14; x <= 16; x++) townWorld[0][x] = "path";
+townWorld[10][TOWN_COLS - 1] = "path";
+townWorld[24][TOWN_COLS - 1] = "path";
+// Stone posts at the corners, beside the gates and along the south fence.
+for (const [x, y] of [
+  [0, 0], [TOWN_COLS - 1, 0], [0, TOWN_ROWS - 1], [TOWN_COLS - 1, TOWN_ROWS - 1],
+  [12, 0], [13, 0], [17, 0], [18, 0],
+  [TOWN_COLS - 1, 9], [TOWN_COLS - 1, 11], [TOWN_COLS - 1, 23], [TOWN_COLS - 1, 25]
+]) townWorld[y][x] = "stonewall";
+for (let x = 4; x < TOWN_COLS - 4; x += 7) townWorld[TOWN_ROWS - 1][x] = "stonewall";
+
+const TOWN_MAP_COLS = TOWN_COLS + SCENERY_BUFFER * 2;
+const TOWN_MAP_ROWS = TOWN_ROWS + SCENERY_BUFFER * 2;
+const townMap = wrapInSceneryBuffer(townWorld, TOWN_COLS, TOWN_ROWS,
+  (x, y) => forestClusterTile(x, y, 5, false));
+// The gates open onto short trails that vanish into the woods.
+for (let y = 0; y < SCENERY_BUFFER; y++) {
+  for (let x = shift(14); x <= shift(16); x++) townMap[y][x] = "path";
+}
+for (let x = shift(TOWN_COLS); x < TOWN_MAP_COLS; x++) {
+  townMap[shift(10)][x] = "path";
+  townMap[shift(24)][x] = "path";
+}
+
+// ---------- Whisper Woods ----------
 
 const woodsWorld = Array.from({ length: WOODS_ROWS }, (_, y) =>
   Array.from({ length: WOODS_COLS }, (_, x) => {
@@ -178,6 +311,27 @@ for (let y = 1; y < WOODS_ROWS - 1; y++) {
   }
 }
 
+// Forest edge: staggered tree clusters with bushes and rocks instead of one tree row.
+for (let y = 0; y < WOODS_ROWS; y++) {
+  for (let x = 0; x < WOODS_COLS; x++) {
+    const onEdge = x === 0 || y === 0 || x === WOODS_COLS - 1 || y === WOODS_ROWS - 1;
+    if (!onEdge) continue;
+    if (y === WOODS_ROWS - 1 && (x === 15 || x === 16)) continue;
+    woodsWorld[y][x] = forestClusterTile(x, y, 11);
+  }
+}
+
+const WOODS_MAP_COLS = WOODS_COLS + SCENERY_BUFFER * 2;
+const WOODS_MAP_ROWS = WOODS_ROWS + SCENERY_BUFFER * 2;
+const woodsMap = wrapInSceneryBuffer(woodsWorld, WOODS_COLS, WOODS_ROWS,
+  (x, y) => forestClusterTile(x, y, 11, false));
+// The south trail goes on into the trees.
+for (let y = shift(WOODS_ROWS); y < WOODS_MAP_ROWS; y++) {
+  for (let x = shift(15); x <= shift(16); x++) woodsMap[y][x] = "path";
+}
+
+// ---------- Elderwood Forest ----------
+
 // Elderwood Forest: a separate zone east of Fantasy Town.
 // Legend: T = tree, . = grass, , = dark grass, " = tall grass, : = path, W = water, * = flower, R = rock
 const elderwoodLayout = [
@@ -222,69 +376,84 @@ const elderwoodWorld = elderwoodLayout.map((line) =>
   [...line].map((symbol) => forestTileBySymbol[symbol])
 );
 
+// Forest edge: staggered tree clusters with bushes and rocks, except the west gates.
+for (let y = 0; y < FOREST_ROWS; y++) {
+  for (let x = 0; x < FOREST_COLS; x++) {
+    const onEdge = x === 0 || y === 0 || x === FOREST_COLS - 1 || y === FOREST_ROWS - 1;
+    if (!onEdge) continue;
+    if (x === 0 && (y === 8 || y === 18)) continue;
+    elderwoodWorld[y][x] = forestClusterTile(x, y, 23);
+  }
+}
+
+const FOREST_MAP_COLS = FOREST_COLS + SCENERY_BUFFER * 2;
+const FOREST_MAP_ROWS = FOREST_ROWS + SCENERY_BUFFER * 2;
+const elderwoodMap = wrapInSceneryBuffer(elderwoodWorld, FOREST_COLS, FOREST_ROWS,
+  (x, y) => forestClusterTile(x, y, 23, false));
+// The west trails go on into the trees.
+for (let x = 0; x < SCENERY_BUFFER; x++) {
+  elderwoodMap[shift(8)][x] = "path";
+  elderwoodMap[shift(18)][x] = "path";
+}
+
 export const maps = {
   meadow: {
     name: "Starting Meadow",
-    cols: MEADOW_COLS,
-    rows: MEADOW_ROWS,
-    world: meadowWorld,
+    cols: MEADOW_MAP_COLS,
+    rows: MEADOW_MAP_ROWS,
+    world: meadowMap,
     encounterTable: "startingMeadow",
-    spawn: { x: 10 * TILE_SIZE + TILE_SIZE / 2, y: 10 * TILE_SIZE + TILE_SIZE / 2 },
+    spawn: tileCenter(10, 10),
     exits: [
       {
-        row: 26, colMin: 18, colMax: 21, target: "town",
-        spawn: { x: 15 * TILE_SIZE + TILE_SIZE / 2, y: 4 * TILE_SIZE + TILE_SIZE / 2 }
+        row: shift(26), colMin: shift(18), colMax: shift(21), target: "town",
+        spawn: tileCenter(15, 4)
       },
-      {
-        row: 0, colMin: 18, colMax: 21, target: "whisperWoods",
-        spawn: { x: 15 * TILE_SIZE + TILE_SIZE / 2, y: 23 * TILE_SIZE + TILE_SIZE / 2 }
-      }
+      ...exitRows([0, 1, 2, shift(0)], shift(18), shift(21), "whisperWoods", tileCenter(15, 23))
     ]
   },
   town: {
     name: "Fantasy Town",
-    cols: TOWN_COLS,
-    rows: TOWN_ROWS,
-    world: townWorld,
-    spawn: { x: 15 * TILE_SIZE + TILE_SIZE / 2, y: 4 * TILE_SIZE + TILE_SIZE / 2 },
-    exits: [{
-      row: 1, colMin: 14, colMax: 16, target: "meadow",
-      spawn: { x: 19 * TILE_SIZE + TILE_SIZE / 2, y: 24 * TILE_SIZE + TILE_SIZE / 2 }
-    }, {
-      row: 10, colMin: TOWN_COLS - 1, colMax: TOWN_COLS - 1, target: "elderwood",
-      spawn: { x: 3 * TILE_SIZE + TILE_SIZE / 2, y: 8 * TILE_SIZE + TILE_SIZE / 2 }
-    }, {
-      row: 24, colMin: TOWN_COLS - 1, colMax: TOWN_COLS - 1, target: "elderwood",
-      spawn: { x: 3 * TILE_SIZE + TILE_SIZE / 2, y: 18 * TILE_SIZE + TILE_SIZE / 2 }
-    }]
+    cols: TOWN_MAP_COLS,
+    rows: TOWN_MAP_ROWS,
+    world: townMap,
+    spawn: tileCenter(15, 4),
+    exits: [
+      ...exitRows([0, 1, 2, 3, shift(1)], shift(14), shift(16), "meadow", tileCenter(19, 24)),
+      {
+        row: shift(10), colMin: shift(TOWN_COLS - 1), colMax: TOWN_MAP_COLS - 1, target: "elderwood",
+        spawn: tileCenter(3, 8)
+      },
+      {
+        row: shift(24), colMin: shift(TOWN_COLS - 1), colMax: TOWN_MAP_COLS - 1, target: "elderwood",
+        spawn: tileCenter(3, 18)
+      }
+    ]
   },
   whisperWoods: {
     name: "Whisper Woods",
-    cols: WOODS_COLS,
-    rows: WOODS_ROWS,
-    world: woodsWorld,
+    cols: WOODS_MAP_COLS,
+    rows: WOODS_MAP_ROWS,
+    world: woodsMap,
     encounterTable: "whisperWoods",
-    spawn: { x: 15 * TILE_SIZE + TILE_SIZE / 2, y: 23 * TILE_SIZE + TILE_SIZE / 2 },
-    exits: [{
-      row: 25, colMin: 15, colMax: 16, target: "meadow",
-      spawn: { x: 19 * TILE_SIZE + TILE_SIZE / 2, y: 2 * TILE_SIZE + TILE_SIZE / 2 }
-    }]
+    spawn: tileCenter(15, 23),
+    exits: exitRows([shift(25), shift(25) + 1, shift(25) + 2, shift(25) + 3], shift(15), shift(16), "meadow", tileCenter(19, 2))
   },
   elderwood: {
     name: "Elderwood Forest",
-    cols: FOREST_COLS,
-    rows: FOREST_ROWS,
-    world: elderwoodWorld,
+    cols: FOREST_MAP_COLS,
+    rows: FOREST_MAP_ROWS,
+    world: elderwoodMap,
     encounterTable: "elderwood",
-    spawn: { x: 3 * TILE_SIZE + TILE_SIZE / 2, y: 8 * TILE_SIZE + TILE_SIZE / 2 },
+    spawn: tileCenter(3, 8),
     exits: [
       {
-        row: 8, colMin: 0, colMax: 0, target: "town",
-        spawn: { x: 41 * TILE_SIZE + TILE_SIZE / 2, y: 10 * TILE_SIZE + TILE_SIZE / 2 }
+        row: shift(8), colMin: 0, colMax: shift(0), target: "town",
+        spawn: tileCenter(41, 10)
       },
       {
-        row: 18, colMin: 0, colMax: 0, target: "town",
-        spawn: { x: 41 * TILE_SIZE + TILE_SIZE / 2, y: 24 * TILE_SIZE + TILE_SIZE / 2 }
+        row: shift(18), colMin: 0, colMax: shift(0), target: "town",
+        spawn: tileCenter(41, 24)
       }
     ]
   }

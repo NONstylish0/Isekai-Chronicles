@@ -302,6 +302,59 @@ function drawTile(type, x, y) {
     ctx.fillStyle = "#a78a62"; ctx.fillRect(x + 2, y + 2, 12, 12);
     ctx.fillStyle = "#5b4535"; ctx.fillRect(x + 5, y + 5, 6, 9);
     ctx.fillStyle = "#c0a477"; ctx.fillRect(x + 3, y + 3, 10, 2);
+  } else if (type === "stonewall") {
+    ctx.fillStyle = "#79a85a"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#86b665"; ctx.fillRect(x + 3, y + 1, 2, 2); ctx.fillRect(x + 11, y + 1, 2, 2);
+    ctx.fillStyle = "#6f7668"; ctx.fillRect(x, y + 3, TILE, 10);
+    ctx.fillStyle = "#9aa08f";
+    ctx.fillRect(x + 1, y + 4, 6, 3); ctx.fillRect(x + 8, y + 4, 7, 3);
+    ctx.fillRect(x + 3, y + 8, 6, 3); ctx.fillRect(x + 10, y + 8, 5, 3);
+    ctx.fillRect(x, y + 11, 7, 2); ctx.fillRect(x + 8, y + 11, 8, 2);
+    ctx.fillStyle = "#c2c7b4"; ctx.fillRect(x, y + 3, TILE, 1);
+    ctx.fillStyle = "#4c5247"; ctx.fillRect(x, y + 13, TILE, 2);
+  } else if (type === "fence") {
+    ctx.fillStyle = "#79a85a"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#86b665"; ctx.fillRect(x + 4, y + 2, 2, 2); ctx.fillRect(x + 11, y + 13, 2, 2);
+    ctx.fillStyle = "#6d5133"; ctx.fillRect(x + 2, y + 3, 3, 11); ctx.fillRect(x + 11, y + 3, 3, 11);
+    ctx.fillStyle = "#a37f52"; ctx.fillRect(x + 2, y + 3, 3, 2); ctx.fillRect(x + 11, y + 3, 3, 2);
+    ctx.fillStyle = "#8a6a45"; ctx.fillRect(x, y + 6, TILE, 2); ctx.fillRect(x, y + 10, TILE, 2);
+    ctx.fillStyle = "#b08a5c"; ctx.fillRect(x, y + 6, TILE, 1); ctx.fillRect(x, y + 10, TILE, 1);
+  } else if (type === "cliff") {
+    ctx.fillStyle = "#4d7548"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#5c6157"; ctx.fillRect(x, y, TILE, 13);
+    ctx.fillStyle = "#7b8172";
+    ctx.fillRect(x + 1, y + 1, 6, 5); ctx.fillRect(x + 8, y + 1, 7, 4); ctx.fillRect(x + 4, y + 7, 7, 4);
+    ctx.fillStyle = "#a9ad9a";
+    ctx.fillRect(x + 1, y + 1, 6, 1); ctx.fillRect(x + 8, y + 1, 7, 1); ctx.fillRect(x + 4, y + 7, 7, 1);
+    ctx.fillStyle = "#43473f"; ctx.fillRect(x, y + 12, TILE, 2); ctx.fillRect(x + 12, y + 5, 2, 4);
+    ctx.fillStyle = "#3d6b3c"; ctx.fillRect(x + 1, y + 14, 5, 2); ctx.fillRect(x + 10, y + 13, 4, 2);
+  } else if (type === "river") {
+    ctx.fillStyle = "#3f7fa8"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#6fb0d4"; ctx.fillRect(x + 2, y + 3, 6, 2); ctx.fillRect(x + 9, y + 10, 5, 2);
+    ctx.fillStyle = "#2f6b92"; ctx.fillRect(x + 5, y + 8, 5, 2); ctx.fillRect(x + 11, y + 5, 3, 2);
+    ctx.fillStyle = "#9fd2ea"; ctx.fillRect(x + 3, y + 3, 2, 1); ctx.fillRect(x + 10, y + 10, 2, 1);
+  } else if (type === "shore") {
+    ctx.fillStyle = "#c2b482"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#d8ca9b"; ctx.fillRect(x + 2, y + 3, 4, 2); ctx.fillRect(x + 9, y + 10, 4, 2);
+    ctx.fillStyle = "#a5976a"; ctx.fillRect(x + 6, y + 7, 3, 2); ctx.fillRect(x + 12, y + 4, 3, 2);
+    ctx.fillStyle = "#e4d8ae"; ctx.fillRect(x + 3, y + 12, 3, 2);
+  } else if (type === "bridge") {
+    ctx.fillStyle = "#3f7fa8"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#6fb0d4"; ctx.fillRect(x + 2, y + 3, 5, 1);
+    ctx.fillStyle = "#a97f4f"; ctx.fillRect(x, y + 2, TILE, 12);
+    ctx.fillStyle = "#7a5733";
+    ctx.fillRect(x, y + 2, TILE, 1); ctx.fillRect(x, y + 6, TILE, 1);
+    ctx.fillRect(x, y + 10, TILE, 1); ctx.fillRect(x, y + 13, TILE, 1);
+    ctx.fillStyle = "#c49a66";
+    ctx.fillRect(x + 2, y + 3, 3, 3); ctx.fillRect(x + 7, y + 3, 4, 3);
+    ctx.fillRect(x + 3, y + 7, 4, 3); ctx.fillRect(x + 12, y + 7, 3, 3); ctx.fillRect(x + 8, y + 11, 4, 2);
+    ctx.fillStyle = "#5f4227"; ctx.fillRect(x, y + 2, 2, 12); ctx.fillRect(x + TILE - 2, y + 2, 2, 12);
+  } else if (type === "bush") {
+    ctx.fillStyle = "#557d43"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#3c6b3c"; ctx.fillRect(x + 1, y + 4, 14, 9); ctx.fillRect(x + 3, y + 2, 10, 12);
+    ctx.fillStyle = "#5c8f4c";
+    ctx.fillRect(x + 4, y + 3, 4, 3); ctx.fillRect(x + 10, y + 5, 3, 3); ctx.fillRect(x + 2, y + 6, 3, 3);
+    ctx.fillStyle = "#2c5230"; ctx.fillRect(x + 1, y + 11, 14, 2); ctx.fillRect(x + 6, y + 3, 2, 2);
   }
 }
 
