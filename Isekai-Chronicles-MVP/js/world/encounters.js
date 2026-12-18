@@ -1,7 +1,10 @@
 import { ENCOUNTER_PROBABILITY, ENCOUNTER_DISTANCE_THRESHOLD } from "../core/constants.js";
 import { encounterTables, monsterDatabase } from "../data/monster-data.js";
 
-export function selectEncounterMonster(table = encounterTables.startingMeadow) {
+export function selectEncounterMonster(table = "startingMeadow") {
+  if (typeof table === "string") {
+    table = encounterTables[table] || encounterTables.startingMeadow;
+  }
   const entries = table.filter((entry) =>
     Number.isFinite(entry.weight) && entry.weight > 0 && monsterDatabase[entry.monsterId]
   );

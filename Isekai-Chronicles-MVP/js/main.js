@@ -239,7 +239,7 @@ initWorld({
   suppressKeys: (keySet) => keySet.forEach((key) => suppressKey(key)),
   clearKeys,
   closeDialogue: dialogueActions.closeDialogue,
-  startBattle: () => combatModule.startBattle(),
+  startBattle: (encounterTable) => combatModule.startBattle(encounterTable),
   onMapTransition: (targetMap) => setLocation(targetMap.name),
   updateQuestObjectives,
   saveProgress: persistProgress
@@ -261,6 +261,11 @@ function drawTile(type, x, y) {
     ctx.fillStyle = "#79a85a"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#86b665"; ctx.fillRect(x + 3, y + 4, 2, 2);
     ctx.fillRect(x + 11, y + 10, 2, 2);
+  } else if (type === "darkgrass") {
+    ctx.fillStyle = "#4d7548"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#5a8452"; ctx.fillRect(x + 4, y + 3, 2, 2);
+    ctx.fillRect(x + 12, y + 9, 2, 2);
+    ctx.fillStyle = "#426b40"; ctx.fillRect(x + 8, y + 12, 2, 2);
   } else if (type === "tallgrass") {
     ctx.fillStyle = "#557d43"; ctx.fillRect(x, y, TILE, TILE);
     ctx.fillStyle = "#87ad55";

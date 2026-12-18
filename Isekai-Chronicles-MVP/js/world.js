@@ -150,7 +150,10 @@ function checkMapTransition() {
 }
 
 function checkEncounters(previousX, previousY) {
-  if (callbacks.getBattleOpen?.() || worldState.activeMapKey !== "meadow" || callbacks.getMenuOpen?.() || callbacks.getDialogueOpen?.()) return;
+  if (callbacks.getBattleOpen?.() || callbacks.getMenuOpen?.() || callbacks.getDialogueOpen?.()) return;
+
+  const encounterTable = worldState.activeMap.encounterTable;
+  if (!encounterTable) return;
 
   const player = callbacks.getPlayer();
   const moved = Math.hypot(player.x - previousX, player.y - previousY);
@@ -164,7 +167,7 @@ function checkEncounters(previousX, previousY) {
     worldState.tallGrassDistance += moved;
     if (shouldCheckEncounter(worldState.tallGrassDistance, worldState.encounterCooldown)) {
       worldState.tallGrassDistance = 0;
-      callbacks.startBattle?.();
+      callbacks.startBattle?.(encounterTable);
     }
   } else {
     worldState.tallGrassDistance = 0;

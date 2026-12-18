@@ -28,6 +28,36 @@ export const monsterDatabase = {
     goldReward: 12,
     visual: "monster-wolf",
     itemDrops: [{ itemId: "healingPotion", chance: 0.35 }]
+  },
+  direWolf: {
+    id: "direWolf",
+    name: "Dire Wolf",
+    maxHp: 36,
+    attackDamage: 10,
+    xpReward: 55,
+    goldReward: 20,
+    visual: "monster-direwolf",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.45 }]
+  },
+  bogWisp: {
+    id: "bogWisp",
+    name: "Bog Wisp",
+    maxHp: 30,
+    attackDamage: 12,
+    xpReward: 60,
+    goldReward: 24,
+    visual: "monster-wisp",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.5 }]
+  },
+  forestTroll: {
+    id: "forestTroll",
+    name: "Forest Troll",
+    maxHp: 48,
+    attackDamage: 11,
+    xpReward: 75,
+    goldReward: 28,
+    visual: "monster-troll",
+    itemDrops: [{ itemId: "healingPotion", chance: 0.55 }]
   }
 };
 
@@ -36,5 +66,10 @@ export const encounterTables = {
     { monsterId: "slime", weight: 60 },
     { monsterId: "goblin", weight: 25 },
     { monsterId: "wildWolf", weight: 15 }
+  ],
+  whisperWoods: [
+    { monsterId: "direWolf", weight: 45 },
+    { monsterId: "bogWisp", weight: 35 },
+    { monsterId: "forestTroll", weight: 20 }
   ]
 };

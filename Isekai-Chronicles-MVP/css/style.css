@@ -467,6 +467,40 @@ canvas {
   background: #4e4d45;
   box-shadow: 20px 0 #4e4d45;
 }
+.monster-avatar.monster-direwolf {
+  width: 66px;
+  height: 44px;
+  border-radius: 36% 36% 24% 24%;
+  background: #7d7866;
+  transform: skew(-5deg);
+}
+.monster-avatar.monster-direwolf span {
+  margin-bottom: 10px;
+  background: #c4452f;
+  box-shadow: 20px 0 #c4452f;
+}
+.monster-avatar.monster-wisp {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #6fc7c2;
+  box-shadow: 0 0 12px #8fe6df, 0 7px 12px rgba(0, 0, 0, 0.28);
+}
+.monster-avatar.monster-wisp span {
+  margin-bottom: 16px;
+  background: #f4f7c8;
+  box-shadow: 11px 0 #f4f7c8;
+}
+.monster-avatar.monster-troll {
+  width: 62px;
+  height: 54px;
+  border-radius: 44% 44% 32% 32%;
+  background: #5f8a63;
+}
+.monster-avatar.monster-troll span {
+  background: #2f4834;
+  box-shadow: 18px 0 #2f4834;
+}
 .battle-player-avatar {
   place-items: center;
   border-radius: 50%;

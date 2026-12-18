@@ -21,6 +21,8 @@ No build tools, packages, or internet connection are required.
 - Functional Character menu with levels, XP, HP, and attack damage
 - Player leveling with reusable XP awards
 - Tall-grass wild encounters in the Starting Meadow
+- Whisper Woods, a second wild area north of the Starting Meadow
+- Stronger woods monsters: Dire Wolf, Bog Wisp, and Forest Troll
 - Turn-based battles with Slime, Goblin, and Wild Wolf encounters
 - Weighted meadow encounter tables
 - Healing Potion inventory with monster drops and combat/out-of-combat use

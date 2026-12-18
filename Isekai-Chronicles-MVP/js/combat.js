@@ -82,13 +82,11 @@ export function resetTallGrassDistance() {
   battleState.tallGrassDistance = 0;
 }
 
-export function startBattle(monsterId) {
+export function startBattle(encounterTable) {
   if (battleState.open) return false;
 
   const monsterDatabase = callbacks.getMonsterDatabase();
-  battleState.currentMonster = monsterId
-    ? monsterDatabase[monsterId]
-    : selectEncounterMonster();
+  battleState.currentMonster = selectEncounterMonster(encounterTable);
   if (!battleState.currentMonster) battleState.currentMonster = monsterDatabase.slime;
 
   battleState.open = true;
