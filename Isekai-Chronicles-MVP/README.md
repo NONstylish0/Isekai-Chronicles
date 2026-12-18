@@ -8,6 +8,7 @@
 No build tools, packages, or internet connection are required.
 
 ## Current features
+- New games start in Fantasy Town
 - Top-down pixel-style meadow
 - Small Fantasy Town map
 - Transitions between the meadow and town

@@ -1,9 +1,9 @@
 import { LEVEL_UP_HP_INCREASE, LEVEL_UP_ATTACK_INCREASE } from "./core/constants.js";
 
-export function createPlayer(tileSize) {
+export function createPlayer(tileSize, spawn) {
   return {
-    x: 10 * tileSize + tileSize / 2,
-    y: 10 * tileSize + tileSize / 2,
+    x: spawn ? spawn.x : 10 * tileSize + tileSize / 2,
+    y: spawn ? spawn.y : 10 * tileSize + tileSize / 2,
     width: 10,
     height: 12,
     color: "#e8d7a4",

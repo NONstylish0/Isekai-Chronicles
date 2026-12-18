@@ -21,7 +21,7 @@ export function normalizeSaveData(data, player, maps, itemDatabase, questStates)
   if ([level, xp, gold, maxHp, hp, attackDamage].some((value) => value === null)) return null;
   if (xp >= xpRequiredForNextLevel(level) || hp > maxHp) return null;
 
-  const mapKey = hasOwn(worldData, "mapKey") ? worldData.mapKey : "meadow";
+  const mapKey = hasOwn(worldData, "mapKey") ? worldData.mapKey : "town";
   if (typeof mapKey !== "string" || !hasOwn(maps, mapKey)) return null;
   const map = maps[mapKey];
   const x = savedCoordinate(worldData, "x", map.spawn.x);

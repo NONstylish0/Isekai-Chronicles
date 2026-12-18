@@ -47,7 +47,7 @@ import * as combatActions from "./combat-actions.js";
 const canvas = document.querySelector("#game");
 const ctx = canvas.getContext("2d");
 
-const player = createPlayer(TILE);
+const player = createPlayer(TILE, getActiveMap().spawn);
 const inventory = createInventory();
 let menuOpen = false;
 let saveSuppressed = false;

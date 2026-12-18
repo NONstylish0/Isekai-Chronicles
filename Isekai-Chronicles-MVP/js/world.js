@@ -5,8 +5,8 @@ import { shouldCheckEncounter } from "./world/encounters.js";
 import { TILE_SIZE, PLAYER_SPEED, CANVAS_WIDTH, CANVAS_HEIGHT } from "./core/constants.js";
 
 let worldState = {
-  activeMapKey: "meadow",
-  activeMap: maps.meadow,
+  activeMapKey: "town",
+  activeMap: maps.town,
   transitionCooldown: 0,
   encounterCooldown: 0,
   tallGrassDistance: 0
