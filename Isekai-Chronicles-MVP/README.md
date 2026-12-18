@@ -37,7 +37,8 @@ No build tools, packages, or internet connection are required.
 - Diagonal movement normalization
 
 ## Current limitations
-- Placeholder player sprite and procedural tile art
+- Hand-made pixel art sprites for terrain, houses, trees, the hero, townsfolk and monsters
+- Animated water and river tiles
 - Saves use browser localStorage and are limited to the current browser profile
 - Keyboard controls only; mobile touch controls are planned
 

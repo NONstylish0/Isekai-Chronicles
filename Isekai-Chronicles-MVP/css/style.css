@@ -417,123 +417,30 @@ canvas {
 }
 .enemy-combatant { top: 22px; right: 55px; }
 .player-combatant { left: 55px; bottom: 18px; }
-.monster-avatar,
+.monster-avatar {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 4px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.35));
+}
+.monster-avatar span { display: none; }
 .battle-player-avatar {
   width: 54px;
   height: 46px;
   margin: 0 auto 5px;
   display: grid;
-  place-items: end center;
-  border: 2px solid #b9cfa0;
-  border-radius: 50% 50% 42% 42%;
-  background: #70b66f;
-  color: #203021;
-  font-weight: 900;
-  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.28);
-}
-.monster-avatar span {
-  width: 7px;
-  height: 7px;
-  margin-bottom: 12px;
-  border-radius: 50%;
-  background: #2e5a42;
-  box-shadow: 15px 0 #2e5a42;
-}
-.monster-avatar.monster-goblin {
-  height: 50px;
-  border-radius: 45% 45% 35% 35%;
-  background: #7e9a58;
-  transform: rotate(-2deg);
-}
-.monster-avatar.monster-goblin span {
-  background: #5f3a2f;
-  box-shadow: 18px 0 #5f3a2f;
-}
-.monster-avatar.monster-wolf {
-  width: 62px;
-  height: 42px;
-  border-radius: 38% 38% 28% 28%;
-  background: #9d9a84;
-  transform: skew(-4deg);
-}
-.monster-avatar.monster-wolf span {
-  margin-bottom: 10px;
-  background: #4e4d45;
-  box-shadow: 20px 0 #4e4d45;
-}
-.monster-avatar.monster-direwolf {
-  width: 66px;
-  height: 44px;
-  border-radius: 36% 36% 24% 24%;
-  background: #7d7866;
-  transform: skew(-5deg);
-}
-.monster-avatar.monster-direwolf span {
-  margin-bottom: 10px;
-  background: #c4452f;
-  box-shadow: 20px 0 #c4452f;
-}
-.monster-avatar.monster-wisp {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: #6fc7c2;
-  box-shadow: 0 0 12px #8fe6df, 0 7px 12px rgba(0, 0, 0, 0.28);
-}
-.monster-avatar.monster-wisp span {
-  margin-bottom: 16px;
-  background: #f4f7c8;
-  box-shadow: 11px 0 #f4f7c8;
-}
-.monster-avatar.monster-troll {
-  width: 62px;
-  height: 54px;
-  border-radius: 44% 44% 32% 32%;
-  background: #5f8a63;
-}
-.monster-avatar.monster-troll span {
-  background: #2f4834;
-  box-shadow: 18px 0 #2f4834;
-}
-.monster-avatar.monster-boar {
-  width: 60px;
-  height: 46px;
-  border-radius: 42% 42% 30% 30%;
-  background: #9a7458;
-}
-.monster-avatar.monster-boar span {
-  margin-bottom: 8px;
-  background: #3b2a20;
-  box-shadow: 18px 0 #3b2a20;
-}
-.monster-avatar.monster-spider {
-  width: 60px;
-  height: 40px;
-  border-radius: 46% 46% 38% 38%;
-  background: #5f4c7c;
-}
-.monster-avatar.monster-spider span {
-  margin-bottom: 8px;
-  background: #f0e0ff;
-  box-shadow: 18px 0 #f0e0ff;
-}
-.monster-avatar.monster-treant {
-  width: 58px;
-  height: 54px;
-  border-radius: 34% 34% 24% 24%;
-  background: #6d8a4f;
-}
-.monster-avatar.monster-treant span {
-  margin-bottom: 14px;
-  border-radius: 2px;
-  background: #f2e6a0;
-  box-shadow: 16px 0 #f2e6a0;
-}
-.battle-player-avatar {
   place-items: center;
+  border: 2px solid #b9cfa0;
   border-radius: 50%;
   background: #aebd78;
+  color: #203021;
+  font-weight: 900;
   font-size: 20px;
+  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.28);
 }
 .battle-hp {
   margin-top: 4px;

@@ -1,5 +1,6 @@
 import { uiElements, callbacks } from "./ui.js";
 import { updateHpUI, updateBattlePotionButton } from "./ui-progress.js";
+import { getMonsterSpriteUrl } from "./sprites.js";
 
 export function setBattleMessage(text) {
   if (uiElements.battleMessage) uiElements.battleMessage.textContent = text;
@@ -12,6 +13,7 @@ export function startBattleUI(monster) {
   if (uiElements.monsterName) uiElements.monsterName.textContent = enemyLabel;
   if (uiElements.monsterAvatar) {
     uiElements.monsterAvatar.className = `monster-avatar ${monster.visual}`;
+    uiElements.monsterAvatar.style.backgroundImage = `url(${getMonsterSpriteUrl(monster.visual)})`;
     uiElements.monsterAvatar.setAttribute("aria-label", enemyLabel);
   }
   if (uiElements.battleMessage) uiElements.battleMessage.textContent = `A ${enemyLabel} appeared!`;

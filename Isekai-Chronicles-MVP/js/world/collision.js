@@ -1,6 +1,6 @@
 const SOLID_TILES = new Set([
-  "tree", "rock", "building", "water",
-  "stonewall", "fence", "cliff", "river", "bridge", "bush"
+  "tree", "rock", "building", "water", "roof", "wall", "window",
+  "stonewall", "fence", "fenceV", "cliff", "river", "bridge", "bush"
 ]);
 
 export function isSolidAt(map, tileSize, worldX, worldY) {

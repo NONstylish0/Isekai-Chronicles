@@ -155,18 +155,34 @@ for (let y = 9; y <= 11; y++) {
   for (let x = 1; x < TOWN_COLS - 1; x++) townWorld[y][x] = "path";
 }
 
-function addBuilding(left, top, width, height) {
+// A house is drawn from roof tiles, wall tiles and one door tile.
+// door.side says if the door is on the top row or the bottom row.
+function addHouse(left, top, width, height, door) {
+  const doorOnTop = door.side === "top";
+  const roofRows = doorOnTop ? height - 1 : Math.min(3, height - 2);
   for (let y = top; y < top + height; y++) {
-    for (let x = left; x < left + width; x++) townWorld[y][x] = "building";
+    for (let x = left; x < left + width; x++) {
+      const rowFromTop = y - top;
+      const isRoof = doorOnTop ? rowFromTop > 0 : rowFromTop < roofRows;
+      townWorld[y][x] = isRoof ? "roof" : "wall";
+    }
+  }
+  const doorRow = doorOnTop ? top : top + height - 1;
+  townWorld[doorRow][door.col] = "door";
+  // Windows sit on the wall row beside the door (or above the door on small houses).
+  const windowRow = doorOnTop ? top : top + height - 2;
+  if (width >= 4) {
+    townWorld[windowRow][left + 1] = "window";
+    townWorld[windowRow][left + width - 2] = "window";
+  } else if (!doorOnTop) {
+    townWorld[windowRow][door.col] = "window";
   }
 }
 
-addBuilding(4, 3, 6, 5);
-addBuilding(20, 3, 6, 5);
-addBuilding(4, 14, 6, 5);
-addBuilding(20, 14, 6, 5);
-townWorld[7][6] = "path";
-townWorld[7][22] = "path";
+addHouse(4, 3, 6, 5, { col: 6, side: "bottom" });
+addHouse(20, 3, 6, 5, { col: 22, side: "bottom" });
+addHouse(4, 14, 6, 5, { col: 6, side: "top" });
+addHouse(20, 14, 6, 5, { col: 22, side: "top" });
 townWorld[13][6] = "path";
 townWorld[13][22] = "path";
 for (let x = 14; x <= 16; x++) townWorld[0][x] = "path";
@@ -186,24 +202,15 @@ for (let y = 23; y <= 25; y++) {
   for (let x = 1; x <= TOWN_COLS - 2; x++) townWorld[y][x] = "path";
 }
 
-addBuilding(30, 3, 3, 5);
-addBuilding(37, 3, 6, 5);
-addBuilding(30, 13, 3, 5);
-addBuilding(37, 13, 6, 5);
-addBuilding(30, 19, 3, 4);
-addBuilding(37, 19, 6, 4);
-addBuilding(4, 27, 6, 4);
-addBuilding(20, 27, 6, 4);
-addBuilding(37, 27, 6, 4);
-townWorld[7][31] = "path";
-townWorld[7][39] = "path";
-townWorld[17][31] = "path";
-townWorld[17][39] = "path";
-townWorld[22][31] = "path";
-townWorld[22][39] = "path";
-townWorld[27][6] = "path";
-townWorld[27][22] = "path";
-townWorld[27][39] = "path";
+addHouse(30, 3, 3, 5, { col: 31, side: "bottom" });
+addHouse(37, 3, 6, 5, { col: 39, side: "bottom" });
+addHouse(30, 13, 3, 5, { col: 31, side: "bottom" });
+addHouse(37, 13, 6, 5, { col: 39, side: "bottom" });
+addHouse(30, 19, 3, 4, { col: 31, side: "bottom" });
+addHouse(37, 19, 6, 4, { col: 39, side: "bottom" });
+addHouse(4, 27, 6, 4, { col: 6, side: "top" });
+addHouse(20, 27, 6, 4, { col: 22, side: "top" });
+addHouse(37, 27, 6, 4, { col: 39, side: "top" });
 
 for (let y = 27; y <= 30; y++) {
   for (let x = 27; x <= 31; x++) townWorld[y][x] = "water";
@@ -226,7 +233,7 @@ for (const [x, y] of [[41, 2], [36, 18], [3, 27]]) townWorld[y][x] = "rock";
 // Town edge: low stone walls and wooden fences replace the old tree row.
 for (let y = 0; y < TOWN_ROWS; y++) {
   townWorld[y][0] = "stonewall";
-  townWorld[y][TOWN_COLS - 1] = "fence";
+  townWorld[y][TOWN_COLS - 1] = "fenceV";
 }
 for (let x = 0; x < TOWN_COLS; x++) {
   townWorld[0][x] = "fence";
