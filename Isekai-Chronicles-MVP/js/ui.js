@@ -24,6 +24,7 @@ export const uiElements = {
   battleReturnButton: null,
   monsterName: null,
   monsterAvatar: null,
+  battlePlayerAvatar: null,
   menuButton: null,
   footerMenuButton: null,
   menuCloseButton: null,

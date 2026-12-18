@@ -177,136 +177,136 @@ const PATH_2 = [
 ];
 
 const FLOWER_YELLOW = [
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "fffffffQQQffffff",
-  "ffffffQQPQQfffff",
-  "ffffffQPPPQfffff",
-  "ffffffQQPQQfffff",
-  "fffffffQQQffffff",
-  "ffffffffcfffffff",
-  "fffffffdcfffffff",
-  "ffffffffcfffdfff",
-  "ffffffffccdfffff",
-  "ffffffffcfffffff",
-  "ffffffffcfffffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff"
+  "................",
+  "................",
+  ".......QQQ......",
+  "......QQPQQ.....",
+  "......QPPPQ.....",
+  "......QQPQQ.....",
+  ".......QQQ......",
+  "........c.......",
+  ".......dc.......",
+  "........c...d...",
+  "........ccd.....",
+  "........c.......",
+  "........c.......",
+  "................",
+  "................",
+  "................"
 ];
 
 const FLOWER_WHITE = [
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "ffffffffRRRfffff",
-  "fffffffRQRRRffff",
-  "fffffffRQQRRffff",
-  "fffffffRQQRRffff",
-  "ffffffffRRRfffff",
-  "ffffffffcfffffff",
-  "ffffffdcffffffff",
-  "ffffffffcfffffff",
-  "ffffffffcffdffff",
-  "ffffffffccffffff",
-  "ffffffffcfffffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff"
+  "................",
+  "................",
+  "........RRR.....",
+  ".......RQRRR....",
+  ".......RQQRR....",
+  ".......RQQRR....",
+  "........RRR.....",
+  "........c.......",
+  "......dc........",
+  "........c.......",
+  "........c..d....",
+  "........cc......",
+  "........c.......",
+  "................",
+  "................",
+  "................"
 ];
 
 const TREE_1 = [
-  "llllllllllllllll",
-  "llllllaaaallllll",
-  "llllabbbbbballll",
-  "lllabbccccbballl",
-  "llabcccddcccball",
-  "labccddeedcccbll",
-  "labcddeeeeddcbll",
-  "labbccddeedcbbll",
-  "llabbccddccbball",
-  "lllabbccccbballl",
-  "llllabbbbbballll",
-  "lllllaaAzaaallll",
-  "llllllAzalllllll",
-  "llllllAzalllllll",
-  "lllllAAzzallllll",
-  "llllllBBaallllll"
+  "................",
+  "......aaaa......",
+  "....abbbbbba....",
+  "...abbccccbba...",
+  "..abcccddcccba..",
+  ".abccddeedcccb..",
+  ".abcddeeeeddcb..",
+  ".abbccddeedcbb..",
+  "..abbccddccbba..",
+  "...abbccccbba...",
+  "....abbbbbba....",
+  ".....aaAzaaa....",
+  "......Aza.......",
+  "......Aza.......",
+  ".....AAzza......",
+  "......BBaa......"
 ];
 
 const TREE_2 = [
-  "llllllllllllllll",
-  "lllllaaaalllllll",
-  "llllabbbbballlll",
-  "lllabccccbballll",
-  "llabccddccccalll",
-  "labcdeeddccbball",
-  "labcdeeeeddccall",
-  "labbcddeeddccall",
-  "llabbccddccbball",
-  "lllabccccbballll",
-  "llllabbbbballlll",
-  "lllllaaAzaaallll",
-  "llllllAzalllllll",
-  "llllllAzalllllll",
-  "lllllAAzzallllll",
-  "llllllBBaallllll"
+  "................",
+  ".....aaaa.......",
+  "....abbbbba.....",
+  "...abccccbba....",
+  "..abccddcccca...",
+  ".abcdeeddccbba..",
+  ".abcdeeeeddcca..",
+  ".abbcddeeddcca..",
+  "..abbccddccbba..",
+  "...abccccbba....",
+  "....abbbbba.....",
+  ".....aaAzaaa....",
+  "......Aza.......",
+  "......Aza.......",
+  ".....AAzza......",
+  "......BBaa......"
 ];
 
 const BUSH_1 = [
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "lllllaaaaaalllll",
-  "llllabbccbballll",
-  "lllabccddccballl",
-  "llabccddeedcball",
-  "llabccddeedcball",
-  "llabccddeedcball",
-  "lllabccddccballl",
-  "llllabbccbballll",
-  "lllllaaaaaalllll",
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "llllllllllllllll"
+  "................",
+  "................",
+  "................",
+  ".....aaaaaa.....",
+  "....abbccbba....",
+  "...abccddccba...",
+  "..abccddeedcba..",
+  "..abccddeedcba..",
+  "..abccddeedcba..",
+  "...abccddccba...",
+  "....abbccbba....",
+  ".....aaaaaa.....",
+  "................",
+  "................",
+  "................",
+  "................"
 ];
 
 const BUSH_2 = [
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "lllllaaaaaalllll",
-  "llllabbJJbballll",
-  "lllabccddccballl",
-  "llabccdJJedcball",
-  "llabccddeedcball",
-  "llabccddeedcball",
-  "lllabccddccballl",
-  "llllabbccbballll",
-  "lllllaaaaaalllll",
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "llllllllllllllll",
-  "llllllllllllllll"
+  "................",
+  "................",
+  "................",
+  ".....aaaaaa.....",
+  "....abbJJbba....",
+  "...abccddccba...",
+  "..abccdJJedcba..",
+  "..abccddeedcba..",
+  "..abccddeedcba..",
+  "...abccddccba...",
+  "....abbccbba....",
+  ".....aaaaaa.....",
+  "................",
+  "................",
+  "................",
+  "................"
 ];
 
 const ROCK = [
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "ffffaaaaaaaaafff",
-  "fffaddccccccafff",
-  "ffaddcccccccEfff",
-  "ffadccccccEEafff",
-  "ffacccccccEEafff",
-  "ffaccccccEEEafff",
-  "ffaEcccEEEEaafff",
-  "ffaEEEEEEEEaafff",
-  "fffaaaaaaaaaffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff",
-  "ffffffffffffffff"
+  "................",
+  "................",
+  "................",
+  "................",
+  "....aaaaaaaaa...",
+  "...addcccccca...",
+  "..addcccccccE...",
+  "..adccccccEEa...",
+  "..acccccccEEa...",
+  "..accccccEEEa...",
+  "..aEcccEEEEaa...",
+  "..aEEEEEEEEaa...",
+  "...aaaaaaaaa....",
+  "................",
+  "................",
+  "................"
 ];
 
 const CLIFF = [
@@ -891,6 +891,16 @@ export function drawNpcSprite(ctx, px, py, tunicColor) {
   const key = `npc:${tunicColor}`;
   const sprite = getPaintedSprite(key, NPC_FRONT, { ...PALETTE, V: tunicColor });
   ctx.drawImage(sprite, Math.round(px) - 8, Math.round(py) - 12);
+}
+
+// A PNG data URL of the hero sprite, used on the battle screen.
+export function getPlayerSpriteUrl(facing = "down") {
+  const grid = PLAYER_SPRITES[facing] || PLAYER_SPRITES.down;
+  const key = `hero-url:${facing}`;
+  if (!spriteCache.has(key)) {
+    spriteCache.set(key, paintSprite(grid).toDataURL("image/png"));
+  }
+  return spriteCache.get(key);
 }
 
 // A PNG data URL of a monster sprite, used as the battle screen avatar.

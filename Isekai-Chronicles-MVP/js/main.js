@@ -6,7 +6,7 @@ import { itemDatabase } from "./data/item-data.js";
 import { monsterDatabase } from "./data/monster-data.js";
 import { townNpcs } from "./data/npc-data.js";
 import { maps } from "./world/maps.js";
-import { drawTileSprite, drawPlayerSprite, drawNpcSprite } from "./sprites.js";
+import { drawTileSprite, drawPlayerSprite, drawNpcSprite, getPlayerSpriteUrl } from "./sprites.js";
 import { createPlayer, awardXp as awardPlayerXp } from "./player.js";
 import { createInventory, consumeHealingPotion as consumePotion } from "./inventory.js";
 import { questStates, completeQuest, updateQuestObjectives as updateQuestProgress } from "./quests.js";
@@ -163,6 +163,7 @@ initUI(
     battleReturnButton: document.querySelector("#battle-return-button"),
     monsterName: document.querySelector("#monster-name"),
     monsterAvatar: document.querySelector("#monster-avatar"),
+    battlePlayerAvatar: document.querySelector(".battle-player-avatar"),
     menuButton: document.querySelector("#menu-button"),
     footerMenuButton: document.querySelector("#menu-button-footer"),
     menuCloseButton: document.querySelector("#menu-close"),
@@ -274,28 +275,40 @@ function render(timestamp) {
 
   for (let row = startRow; row < endRow; row++) {
     for (let col = startCol; col < endCol; col++) {
-      if (activeMap.world[row] && activeMap.world[row][col]) {
-        drawTileSprite(ctx, activeMap.world[row][col], Math.floor(col * TILE - cameraX), Math.floor(row * TILE - cameraY), col, row, frame);
+      const tile = activeMap.world[row]?.[col];
+      if (tile) {
+        const tileX = Math.floor(col * TILE - cameraX);
+        const tileY = Math.floor(row * TILE - cameraY);
+        const ground = activeMap.ground?.[row]?.[col];
+        if (ground && ground !== tile) {
+          drawTileSprite(ctx, ground, tileX, tileY, col, row, frame);
+        }
+        drawTileSprite(ctx, tile, tileX, tileY, col, row, frame);
       }
     }
   }
 
+  // Draw the hero and townsfolk from top to bottom, so the one in front overlaps.
+  const actors = [];
   if (getActiveMapKey() === "town") {
     for (const npc of townNpcs) {
-      const npcX = Math.round(npc.col * TILE + TILE / 2 - cameraX);
-      const npcY = Math.round(npc.row * TILE + TILE / 2 - cameraY);
-      ctx.fillStyle = "#263a2a";
-      ctx.fillRect(npcX - 6, npcY + 4, 12, 3);
-      drawNpcSprite(ctx, npcX, npcY, npc.color);
+      actors.push({ x: npc.col * TILE + TILE / 2, y: npc.row * TILE + TILE / 2, color: npc.color });
     }
   }
+  actors.push({ x: player.x, y: player.y, color: null });
+  actors.sort((a, b) => a.y - b.y);
 
-  // Player shadow and pixel art adventurer sprite.
-  const px = Math.round(player.x - cameraX);
-  const py = Math.round(player.y - cameraY);
-  ctx.fillStyle = "#263a2a";
-  ctx.fillRect(px - 6, py + 4, 12, 3);
-  drawPlayerSprite(ctx, px, py, playerFacing);
+  for (const actor of actors) {
+    const ax = Math.round(actor.x - cameraX);
+    const ay = Math.round(actor.y - cameraY);
+    ctx.fillStyle = "#263a2a";
+    ctx.fillRect(ax - 6, ay + 4, 12, 3);
+    if (actor.color) {
+      drawNpcSprite(ctx, ax, ay, actor.color);
+    } else {
+      drawPlayerSprite(ctx, ax, ay, playerFacing);
+    }
+  }
 }
 
 function update(dt) {
@@ -318,6 +331,10 @@ function gameLoop(timestamp) {
   render(timestamp);
   requestAnimationFrame(gameLoop);
 }
+
+// Show the hero sprite in the small top-left card.
+const cardAvatar = document.querySelector(".avatar");
+if (cardAvatar) cardAvatar.style.backgroundImage = `url(${getPlayerSpriteUrl("down")})`;
 
 loadSavedProgress();
 setLocation(getActiveMap().name);

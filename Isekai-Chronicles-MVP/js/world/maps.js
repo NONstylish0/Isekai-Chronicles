@@ -228,7 +228,7 @@ for (const [x, y] of [
   [30, 1], [32, 1], [37, 1], [42, 1], [36, 8], [42, 8], [42, 12], [36, 22],
   [1, 28], [11, 28], [36, 28], [42, 26]
 ]) townWorld[y][x] = "tree";
-for (const [x, y] of [[41, 2], [36, 18], [3, 27]]) townWorld[y][x] = "rock";
+for (const [x, y] of [[42, 2], [3, 27]]) townWorld[y][x] = "rock";
 
 // Town edge: low stone walls and wooden fences replace the old tree row.
 for (let y = 0; y < TOWN_ROWS; y++) {
@@ -346,7 +346,7 @@ const elderwoodLayout = [
   "T,,,,T*,R,,T,,,,,T,,,,,,,,,,,T,T",
   "T,,,,,,,,,T,*,,,T,,,,\"\"\"\"\"\",T*,T",
   "TR,,\"\"\"\"\",,,,,,T,,*,,\"\"\"\"\"\",,,,T",
-  "T,T,\"\"\"\"\",,,,,T,,,,,,\"\"\"\"\"\",,,,T",
+  "TTT,\"\"\"\"\",,,,,T,,,,,,\"\"\"\"\"\",,,,T",
   "TT,,\"\"\"\"\",,,,T,,,R,T,,,,,,,,,,*T",
   "T,R,,,,,,,,,T,,,,,T*,,,,TR,,,,TT",
   "T............................T,T",
@@ -361,11 +361,11 @@ const elderwoodLayout = [
   "T,T,,,,,,,,*,RT.:.\"\"\",,\"\"\".:.,,T",
   "T...............:.\"\"\"..\"\"\".:.,,T",
   "::::::::::::::::::::::::::::.RTT",
-  "T............................T,T",
-  "T*,,\"\"\"\"\",,\"\"\"\",T,*,,,T,,,,,T,,T",
-  "T,,,\"\"\"\"\",,\"\"\"\",,,,,,T,,*,,T,,RT",
-  "T,T,\"\"\"\"\",,\"\"\"\",,,,,T,,,,,T,,,*T",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T............................TTT",
+  "T*,,\"\"\"\"\",,\"\"\"\",T,*,,,T,,,,,TTTT",
+  "T,,,\"\"\"\"\",,\"\"\"\",,,,,,T,,*,,TTTRT",
+  "T,T,\"\"\"\"\",,\"\"\"\",,,,,T,,,,,TTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
 ];
 
 const forestTileBySymbol = {
@@ -403,12 +403,37 @@ for (let x = 0; x < SCENERY_BUFFER; x++) {
   elderwoodMap[shift(18)][x] = "path";
 }
 
+// Scenery tiles (trees, bushes, rocks, flowers) have a see-through background.
+// This layer remembers which ground tile must be painted under each of them.
+const SCENERY_TILES = new Set(["tree", "bush", "rock", "flower"]);
+
+function buildGroundWorld(world, cols, rows, defaultGround) {
+  const ground = [];
+  for (let y = 0; y < rows; y++) {
+    ground.push(world[y].slice());
+    for (let x = 0; x < cols; x++) {
+      if (!SCENERY_TILES.has(world[y][x])) continue;
+      let found = null;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const neighbour = world[y + dy]?.[x + dx];
+        if (neighbour === "grass" || neighbour === "darkgrass") {
+          found = neighbour;
+          break;
+        }
+      }
+      ground[y][x] = found || defaultGround;
+    }
+  }
+  return ground;
+}
+
 export const maps = {
   meadow: {
     name: "Starting Meadow",
     cols: MEADOW_MAP_COLS,
     rows: MEADOW_MAP_ROWS,
     world: meadowMap,
+    ground: buildGroundWorld(meadowMap, MEADOW_MAP_COLS, MEADOW_MAP_ROWS, "grass"),
     encounterTable: "startingMeadow",
     spawn: tileCenter(10, 10),
     exits: [
@@ -424,6 +449,7 @@ export const maps = {
     cols: TOWN_MAP_COLS,
     rows: TOWN_MAP_ROWS,
     world: townMap,
+    ground: buildGroundWorld(townMap, TOWN_MAP_COLS, TOWN_MAP_ROWS, "grass"),
     spawn: tileCenter(15, 4),
     exits: [
       ...exitRows([0, 1, 2, 3, shift(1)], shift(14), shift(16), "meadow", tileCenter(19, 24)),
@@ -442,6 +468,7 @@ export const maps = {
     cols: WOODS_MAP_COLS,
     rows: WOODS_MAP_ROWS,
     world: woodsMap,
+    ground: buildGroundWorld(woodsMap, WOODS_MAP_COLS, WOODS_MAP_ROWS, "darkgrass"),
     encounterTable: "whisperWoods",
     spawn: tileCenter(15, 23),
     exits: exitRows([shift(25), shift(25) + 1, shift(25) + 2, shift(25) + 3], shift(15), shift(16), "meadow", tileCenter(19, 2))
@@ -451,6 +478,7 @@ export const maps = {
     cols: FOREST_MAP_COLS,
     rows: FOREST_MAP_ROWS,
     world: elderwoodMap,
+    ground: buildGroundWorld(elderwoodMap, FOREST_MAP_COLS, FOREST_MAP_ROWS, "darkgrass"),
     encounterTable: "elderwood",
     spawn: tileCenter(3, 8),
     exits: [

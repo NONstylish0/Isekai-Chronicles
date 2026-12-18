@@ -121,16 +121,18 @@ h1 {
 .player-card { display: flex; align-items: center; gap: 9px; }
 .player-card strong { font-size: 13px; }
 .avatar {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   display: grid;
   flex: 0 0 auto;
   place-items: center;
   border: 2px solid #edf0b3;
   border-radius: 50%;
-  background: #9fae65;
-  color: #203021;
-  font-weight: 900;
+  background-color: #9fae65;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 32px 40px;
+  image-rendering: pixelated;
   box-shadow: 0 0 0 3px #526145;
 }
 
@@ -418,28 +420,27 @@ canvas {
 .enemy-combatant { top: 22px; right: 55px; }
 .player-combatant { left: 55px; bottom: 18px; }
 .monster-avatar {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 4px;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 6px;
   background-repeat: no-repeat;
   background-position: center;
-  background-size: contain;
+  background-size: 100% 100%;
   image-rendering: pixelated;
   filter: drop-shadow(0 6px 5px rgba(0, 0, 0, 0.35));
 }
 .monster-avatar span { display: none; }
 .battle-player-avatar {
-  width: 54px;
-  height: 46px;
+  width: 68px;
+  height: 68px;
   margin: 0 auto 5px;
-  display: grid;
-  place-items: center;
   border: 2px solid #b9cfa0;
   border-radius: 50%;
-  background: #aebd78;
-  color: #203021;
-  font-weight: 900;
-  font-size: 20px;
+  background-color: #aebd78;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 48px 60px;
+  image-rendering: pixelated;
   box-shadow: 0 7px 12px rgba(0, 0, 0, 0.28);
 }
 .battle-hp {

@@ -20,6 +20,8 @@ export function normalizeSaveData(data, player, maps, itemDatabase, questStates)
   const attackDamage = savedInteger(playerData, "attackDamage", player.attackDamage, 1, 100000);
   if ([level, xp, gold, maxHp, hp, attackDamage].some((value) => value === null)) return null;
   if (xp >= xpRequiredForNextLevel(level) || hp > maxHp) return null;
+  // A hero cannot walk around with 0 HP. Treat such a save as "woke up at full health".
+  const loadedHp = hp === 0 ? maxHp : hp;
 
   const mapKey = hasOwn(worldData, "mapKey") ? worldData.mapKey : "town";
   if (typeof mapKey !== "string" || !hasOwn(maps, mapKey)) return null;
@@ -80,7 +82,7 @@ export function normalizeSaveData(data, player, maps, itemDatabase, questStates)
   }
 
   return {
-    player: { level, xp, gold, hp, maxHp, attackDamage },
+    player: { level, xp, gold, hp: loadedHp, maxHp, attackDamage },
     inventory: loadedInventory,
     quests: loadedQuests,
     world: { mapKey, x, y }
