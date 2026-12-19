@@ -40,7 +40,8 @@ import {
   setCoordinates,
   setMenuOpen as setMenuOpenUI
 } from "./ui-progress.js";
-import { renderQuestMenu, renderCharacterMenu, renderInventoryMenu, renderShopMenu } from "./ui-menus.js";
+import { renderQuestMenu, renderCharacterMenu, renderInventoryMenu, renderShopMenu, renderSettingsMenu } from "./ui-menus.js";
+import { getCameraPosition, setViewScale } from "./world/camera.js";
 import * as dialogueModule from "./dialogue.js";
 import * as dialogueActions from "./dialogue-actions.js";
 import * as combatModule from "./combat.js";
@@ -324,6 +325,8 @@ initUI(
     renderQuestMenu,
     renderCharacterMenu,
     renderInventoryMenu,
+    renderSettingsMenu,
+    setViewScale,
     startNewGame: handleNewGame,
     acceptQuest: dialogueActions.acceptQuest,
     declineQuest: dialogueActions.declineQuest,
@@ -403,8 +406,10 @@ function render(timestamp) {
   const activeMap = getActiveMap();
   const viewW = canvas.width;
   const viewH = canvas.height;
-  const cameraX = Math.max(0, Math.min(player.x - viewW / 2, activeMap.cols * TILE - viewW));
-  const cameraY = Math.max(0, Math.min(player.y - viewH / 2, activeMap.rows * TILE - viewH));
+  // One shared camera function, so the Settings view option changes the view.
+  const camera = getCameraPosition(player, activeMap, TILE, viewW, viewH);
+  const cameraX = camera.x;
+  const cameraY = camera.y;
 
   ctx.clearRect(0, 0, viewW, viewH);
   const startCol = Math.floor(cameraX / TILE);

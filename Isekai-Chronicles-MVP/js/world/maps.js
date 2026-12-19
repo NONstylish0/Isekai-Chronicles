@@ -262,6 +262,10 @@ for (const [x, y] of [
 ]) townWorld[y][x] = "stonewall";
 for (let x = 4; x < TOWN_COLS - 4; x += 7) townWorld[TOWN_ROWS - 1][x] = "stonewall";
 
+// A health center on the main street, so a new hero can heal and save a
+// respawn point before reaching Amber City.
+townWorld[10][37] = "sign_health";
+
 const TOWN_MAP_COLS = TOWN_COLS + SCENERY_BUFFER * 2;
 const TOWN_MAP_ROWS = TOWN_ROWS + SCENERY_BUFFER * 2;
 const townMap = wrapInSceneryBuffer(townWorld, TOWN_COLS, TOWN_ROWS,
@@ -871,6 +875,9 @@ export const maps = {
     world: townMap,
     ground: buildGroundWorld(townMap, TOWN_MAP_COLS, TOWN_MAP_ROWS, "grass"),
     spawn: tileCenter(15, 4),
+    services: [
+      { type: "health", name: "Health Center", col: 36, row: 10 }
+    ],
     exits: [
       ...exitRows([0, 1, 2, 3, shift(1)], shift(14), shift(16), "meadow", tileCenter(19, 24)),
       {

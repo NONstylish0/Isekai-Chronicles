@@ -1,6 +1,7 @@
 import { uiElements, callbacks } from "./ui.js";
 import { quests as questDefinitions } from "./data/quest-data.js";
 import { xpRequiredForNextLevel } from "./player.js";
+import { getViewScale, VIEW_OPTIONS } from "./world/camera.js";
 
 
 export function renderQuestMenu() {
@@ -112,6 +113,26 @@ export function renderShopMenu() {
         renderShopMenu();
         const message = document.querySelector("#shop-message");
         if (message && result) message.textContent = result.message;
+      });
+    }
+  }
+}
+// The Settings menu: pick how much of the map the camera shows (fov).
+export function renderSettingsMenu() {
+  const currentScale = getViewScale();
+  let content = "<strong>Settings</strong><p>View (fov) — how much of the map the camera shows:</p>";
+  for (const [key, option] of Object.entries(VIEW_OPTIONS)) {
+    const selected = currentScale === option.scale ? " \u2713" : "";
+    content += `<button type="button" class="item-use-button" data-view="${key}">${option.label} (${option.scale * 100}% fov)${selected}</button>`;
+  }
+  if (uiElements.menuStatus) {
+    uiElements.menuStatus.innerHTML = content;
+    for (const button of uiElements.menuStatus.querySelectorAll("[data-view]")) {
+      button.addEventListener("click", () => {
+        const scale = VIEW_OPTIONS[button.dataset.view]?.scale;
+        if (scale == null) return;
+        callbacks.setViewScale?.(scale);
+        renderSettingsMenu();
       });
     }
   }
