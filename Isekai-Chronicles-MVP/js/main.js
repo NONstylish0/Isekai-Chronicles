@@ -301,7 +301,7 @@ function render(timestamp) {
   for (const actor of actors) {
     const ax = Math.round(actor.x - cameraX);
     const ay = Math.round(actor.y - cameraY);
-    ctx.fillStyle = "#263a2a";
+    ctx.fillStyle = "#1c4027";
     ctx.fillRect(ax - 6, ay + 4, 12, 3);
     if (actor.color) {
       drawNpcSprite(ctx, ax, ay, actor.color);

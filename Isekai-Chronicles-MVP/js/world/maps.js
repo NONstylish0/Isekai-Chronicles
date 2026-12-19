@@ -403,9 +403,9 @@ for (let x = 0; x < SCENERY_BUFFER; x++) {
   elderwoodMap[shift(18)][x] = "path";
 }
 
-// Scenery tiles (trees, bushes, rocks, flowers) have a see-through background.
+// Scenery tiles (trees, bushes, rocks, flowers, fences) have a see-through background.
 // This layer remembers which ground tile must be painted under each of them.
-const SCENERY_TILES = new Set(["tree", "bush", "rock", "flower"]);
+const SCENERY_TILES = new Set(["tree", "bush", "rock", "flower", "fence", "fenceV"]);
 
 function buildGroundWorld(world, cols, rows, defaultGround) {
   const ground = [];

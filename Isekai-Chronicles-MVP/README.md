@@ -38,9 +38,22 @@ No build tools, packages, or internet connection are required.
 
 ## Current limitations
 - Hand-made pixel art sprites for terrain, houses, trees, the hero, townsfolk and monsters
+- Tile-based graphics: every map tile, house, hero, townsperson and monster is drawn from one shared tile set (`js/tileset.js`), so all art matches
 - Animated water and river tiles
 - Saves use browser localStorage and are limited to the current browser profile
 - Keyboard controls only; mobile touch controls are planned
+- Hand-made pixel art sprites for terrain, houses, trees, the hero, townsfolk and monsters
+
+## Tile set (how to make new art)
+All art comes from `js/tileset.js`. It holds one palette of colors and one set of 16-pixel tiles.
+
+1. Open `js/tileset.js`. Each tile is a small grid of letters, 16 letters per row.
+2. One letter is one color from `PALETTE`. The dot `.` means see-through.
+3. To add a new tile, add its grid to `TILES` at the bottom of the file.
+4. The game paints every tile once into one atlas canvas (`getAtlas`) and draws from it with `drawTile(ctx, "tile_name", x, y)`.
+5. `js/sprites.js` maps game names to tile names, for example the map tile `grass` picks one of `grass_1` ... `grass_4`.
+
+Houses already use the `roof_1`, `wall_1`, `window_1` and `door_1` tiles. The HUD and battle avatars use `getTileUrl("tile_name")`, so they come from the same tile set too.
 
 ## Next milestone
 Expand monster, region, and item progression.
