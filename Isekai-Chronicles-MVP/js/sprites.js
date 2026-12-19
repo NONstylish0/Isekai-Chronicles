@@ -53,22 +53,26 @@ export function drawTileSprite(ctx, type, px, py, col = 0, row = 0, frame = 0) {
 
 // ---------- Hero ----------
 
+// Two frames for each facing: [neutral frame, walk step frame].
 const HERO_TILES = {
-  down: "hero_down",
-  up: "hero_up",
-  left: "hero_left",
-  right: "hero_right"
+  down: ["hero_down", "hero_down_2"],
+  up: ["hero_up", "hero_up_2"],
+  left: ["hero_left", "hero_left_2"],
+  right: ["hero_right", "hero_right_2"]
 };
 
 // Draw the hero. (px, py) is the player's center on the screen.
-export function drawPlayerSprite(ctx, px, py, facing = "down") {
-  const name = HERO_TILES[facing] || HERO_TILES.down;
+// step is 0 for the neutral frame and 1 for the walk step frame.
+export function drawPlayerSprite(ctx, px, py, facing = "down", step = 0) {
+  const frames = HERO_TILES[facing] || HERO_TILES.down;
+  const name = frames[step % frames.length];
   drawTile(ctx, name, Math.round(px) - 8, Math.round(py) - 12);
 }
 
-// A PNG data URL of the hero tile, used for the HUD and battle avatars.
-export function getPlayerSpriteUrl(facing = "down") {
-  return getTileUrl(HERO_TILES[facing] || HERO_TILES.down);
+// A PNG data URL of a hero tile, used for the HUD and battle avatars.
+export function getPlayerSpriteUrl(facing = "down", step = 0) {
+  const frames = HERO_TILES[facing] || HERO_TILES.down;
+  return getTileUrl(frames[step % frames.length]);
 }
 
 // ---------- Townsfolk ----------

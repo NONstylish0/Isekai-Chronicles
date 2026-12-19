@@ -508,6 +508,7 @@ const FLOWER_3 = [
 ];
 
 // ---------- Hero tiles (16 wide, 20 tall, feet at the bottom) ----------
+// Each facing has two tiles: a neutral frame and a walking step frame.
 
 const HERO_DOWN = [
   "................",
@@ -577,6 +578,26 @@ const HERO_LEFT = [
   "..r~~~~rr~~~~r..",
   "..r====rr====r.."
 ];
+
+// Walk step frame: the body moves up one pixel, the left foot lifts and the
+// right foot stays planted. It fits under every facing's upper body.
+const HERO_STEP_LEGS = [
+  "...r=~=rr=~=r...",
+  "...r=~=rr=~=r...",
+  "..r~~~=rr~~=r...",
+  "..r====rr=~~r...",
+  "........r~~~~r..",
+  "........r====r.."
+];
+
+// Take the upper body of a facing tile (rows 1 to 14) and put the step legs under it.
+function heroStepFrame(facingRows) {
+  return [...facingRows.slice(1, 15), ...HERO_STEP_LEGS];
+}
+
+const HERO_DOWN_2 = heroStepFrame(HERO_DOWN);
+const HERO_UP_2 = heroStepFrame(HERO_UP);
+const HERO_LEFT_2 = heroStepFrame(HERO_LEFT);
 
 // ---------- Townsfolk tile (tunic colors are swapped per resident) ----------
 
@@ -804,11 +825,15 @@ export const TILES = {
   stonewall_1: STONEWALL_1,
   fence_1: FENCE_1,
   fence_v: FENCE_V,
-  // Hero
+  // Hero: neutral frame and walk step frame for each facing
   hero_down: HERO_DOWN,
+  hero_down_2: HERO_DOWN_2,
   hero_up: HERO_UP,
+  hero_up_2: HERO_UP_2,
   hero_left: HERO_LEFT,
+  hero_left_2: HERO_LEFT_2,
   hero_right: flipGrid(HERO_LEFT),
+  hero_right_2: flipGrid(HERO_LEFT_2),
   // Townsfolk
   npc_mira: NPC_MIRA,
   npc_rowan: NPC_ROWAN,

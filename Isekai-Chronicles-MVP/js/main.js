@@ -53,6 +53,10 @@ const inventory = createInventory();
 let menuOpen = false;
 let saveSuppressed = false;
 let playerFacing = "down";
+let walkFrame = 0;
+let walkTimer = 0;
+// Seconds between the two walk frames while the hero is moving.
+const WALK_FRAME_SECONDS = 0.14;
 
 function isBattleOpen() {
   return combatModule.battleState.open;
@@ -306,7 +310,7 @@ function render(timestamp) {
     if (actor.color) {
       drawNpcSprite(ctx, ax, ay, actor.color);
     } else {
-      drawPlayerSprite(ctx, ax, ay, playerFacing);
+      drawPlayerSprite(ctx, ax, ay, playerFacing, walkFrame);
     }
   }
 }
@@ -318,7 +322,18 @@ function update(dt) {
   else if (move.dy < 0) playerFacing = "up";
   else if (move.dy > 0) playerFacing = "down";
   reduceCooldowns(dt);
-  updatePlayerPosition(dt);
+  const moveResult = updatePlayerPosition(dt);
+  if (moveResult && moveResult.moved > 0) {
+    // Switch between the two walk frames while the hero moves.
+    walkTimer += dt;
+    if (walkTimer >= WALK_FRAME_SECONDS) {
+      walkTimer = 0;
+      walkFrame = walkFrame === 0 ? 1 : 0;
+    }
+  } else {
+    walkFrame = 0;
+    walkTimer = 0;
+  }
   dialogueModule.updateNearbyNpc(player, getActiveMapKey(), menuOpen);
   setCoordinates(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
 }
