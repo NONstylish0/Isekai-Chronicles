@@ -1,7 +1,7 @@
 // Isekai Chronicles - Prototype 0.1
 // main.js connects the game modules, draws the world and runs the game loop.
 
-import { TILE_SIZE as TILE, ENCOUNTER_COOLDOWN_SECONDS } from "./core/constants.js";
+import { TILE_SIZE as TILE, ENCOUNTER_COOLDOWN_SECONDS, MAP_SCENERY_BUFFER } from "./core/constants.js";
 import { itemDatabase } from "./data/item-data.js";
 import { monsterDatabase } from "./data/monster-data.js";
 import { townNpcs } from "./data/npc-data.js";
@@ -55,6 +55,10 @@ let saveSuppressed = false;
 let playerFacing = "down";
 let walkFrame = 0;
 let walkTimer = 0;
+// The building service (health center, shop or guild) close enough to use.
+let nearbyService = null;
+// How close the hero must stand to a building door to use its service.
+const SERVICE_RANGE = 26;
 // Seconds between the two walk frames while the hero is moving.
 const WALK_FRAME_SECONDS = 0.14;
 
@@ -131,6 +135,70 @@ function updateQuestObjectives(mapKey) {
   updatePlayerProgressUI();
 }
 
+// Find the closest building service on the current map, within reach.
+function findNearbyService() {
+  const map = getActiveMap();
+  if (!map.services) return null;
+
+  let nearest = null;
+  let nearestDistance = SERVICE_RANGE;
+  for (const service of map.services) {
+    const sx = (service.col + MAP_SCENERY_BUFFER) * TILE + TILE / 2;
+    const sy = (service.row + MAP_SCENERY_BUFFER) * TILE + TILE / 2;
+    const distance = Math.hypot(player.x - sx, player.y - sy);
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearest = service;
+    }
+  }
+  return nearest;
+}
+
+// Show the "Press E" hint when the hero stands in front of a service building.
+function updateNearbyService() {
+  nearbyService = null;
+  if (menuOpen || dialogueModule.dialogueState.open || isBattleOpen()) return;
+
+  nearbyService = findNearbyService();
+  if (nearbyService && uiElements.interactionHint) {
+    uiElements.interactionHint.hidden = false;
+    uiElements.interactionHint.textContent = `Press E to visit the ${nearbyService.name}`;
+  }
+}
+
+// Use a building service: heal at the health center, buy a potion at the shop
+// or read the guild notice board.
+function useService(service) {
+  if (service.type === "health") {
+    player.hp = player.maxHp;
+    updateHpUI();
+    persistProgress();
+    dialogueActions.openServiceMessage(service.name, `Welcome back. Your HP is now ${player.hp} / ${player.maxHp}. Come again if you get hurt.`);
+    return true;
+  }
+
+  if (service.type === "shop") {
+    const price = itemDatabase.healingPotion.price || 15;
+    if (player.gold < price) {
+      dialogueActions.openServiceMessage(service.name, `A Healing Potion costs ${price} gold. You do not have enough gold yet.`);
+      return true;
+    }
+    player.gold -= price;
+    inventory.healingPotion = (inventory.healingPotion || 0) + 1;
+    updatePlayerProgressUI();
+    persistProgress();
+    dialogueActions.openServiceMessage(service.name, `You bought 1 Healing Potion for ${price} gold. Gold left: ${player.gold}. Press E again after closing to buy one more.`);
+    return true;
+  }
+
+  if (service.type === "guild") {
+    dialogueActions.openServiceMessage(service.name, `Adventurers' Guild. Member rank: Novice at level ${player.level}. Win battles to earn XP and rise in rank.`);
+    return true;
+  }
+
+  return false;
+}
+
 function setMenuOpen(open) {
   if (isBattleOpen()) return;
   if (dialogueModule.dialogueState.open) return;
@@ -172,6 +240,7 @@ initUI(
     mainMenu: document.querySelector("#main-menu"),
     interactionHint: document.querySelector("#interaction-hint"),
     dialogueBox: document.querySelector("#dialogue-box"),
+    dialogueEyebrow: document.querySelector("#dialogue-eyebrow"),
     dialogueName: document.querySelector("#dialogue-name"),
     dialogueText: document.querySelector("#dialogue-text"),
     dialogueContinue: document.querySelector("#dialogue-continue"),
@@ -256,7 +325,10 @@ setupInput({
   setMenuOpen,
   closeDialogue: dialogueActions.closeDialogue,
   advanceDialogue: dialogueActions.advanceDialogue,
-  openDialogue: () => dialogueActions.openDialogue(player, getActiveMapKey(), menuOpen),
+  openDialogue: () => {
+    if (nearbyService && useService(nearbyService)) return;
+    dialogueActions.openDialogue(player, getActiveMapKey(), menuOpen);
+  },
   saveProgress: persistProgress
 });
 
@@ -332,6 +404,7 @@ function update(dt) {
     walkTimer = 0;
   }
   dialogueModule.updateNearbyNpc(player, getActiveMapKey(), menuOpen);
+  updateNearbyService();
   setCoordinates(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
 }
 

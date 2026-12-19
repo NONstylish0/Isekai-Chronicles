@@ -60,21 +60,22 @@ button { font: inherit; }
 
 .game-screen { background: #070c09; }
 
-/* The map: one canvas, scaled to fill the screen and keep its 16:9 shape. */
+/* The map: one canvas, scaled to cover the whole screen with no dark bars. */
 .canvas-wrap {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  background: #070c09;
+  overflow: hidden;
+  background: #79a85a;
 }
 
 canvas#game {
   display: block;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
-  width: min(100vw, calc(100dvh * 16 / 9));
-  height: min(100dvh, calc(100vw * 9 / 16));
+  width: max(100vw, calc(100vh * 16 / 9));
+  height: max(100vh, calc(100vw * 9 / 16));
+  width: max(100vw, calc(100dvh * 16 / 9));
+  height: max(100dvh, calc(100vw * 9 / 16));
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   background: #79a85a;

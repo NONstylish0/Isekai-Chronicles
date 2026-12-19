@@ -643,6 +643,11 @@ for (const [x, y] of [[12, 15], [20, 8], [9, 23]]) {
   if (amberWorld[y][x] === "grass") amberWorld[y][x] = "rock";
 }
 
+// Signs in front of the health center, the potion shop and the guild.
+amberWorld[9][8] = "sign_health";
+amberWorld[16][13] = "sign_shop";
+amberWorld[16][27] = "sign_guild";
+
 const AMBER_MAP_COLS = AMBER_COLS + SCENERY_BUFFER * 2;
 const AMBER_MAP_ROWS = AMBER_ROWS + SCENERY_BUFFER * 2;
 const amberMap = wrapInSceneryBuffer(amberWorld, AMBER_COLS, AMBER_ROWS,
@@ -819,7 +824,8 @@ for (let y = shift(IRONPEAK_ROWS); y < IRONPEAK_MAP_ROWS; y++) {
 
 // Scenery tiles (trees, bushes, rocks, flowers, fences) have a see-through background.
 // This layer remembers which ground tile must be painted under each of them.
-const SCENERY_TILES = new Set(["tree", "bush", "rock", "flower", "fence", "fenceV"]);
+const SCENERY_TILES = new Set(["tree", "bush", "rock", "flower", "fence", "fenceV",
+  "sign_health", "sign_shop", "sign_guild"]);
 
 function buildGroundWorld(world, cols, rows, defaultGround) {
   const ground = [];
@@ -939,6 +945,11 @@ export const maps = {
     world: amberMap,
     ground: buildGroundWorld(amberMap, AMBER_MAP_COLS, AMBER_MAP_ROWS, "grass"),
     spawn: tileCenter(17, 25),
+    services: [
+      { type: "health", name: "Health Center", col: 7, row: 9 },
+      { type: "shop", name: "Potion Shop", col: 12, row: 16 },
+      { type: "guild", name: "Adventurers' Guild", col: 26, row: 16 }
+    ],
     exits: [
       ...exitRows([0, 1, 2, shift(0)], shift(16), shift(18), "gloomGrove", tileCenter(17, 27)),
       ...exitRows([shift(AMBER_ROWS - 1), shift(AMBER_ROWS - 1) + 1, shift(AMBER_ROWS - 1) + 2, shift(AMBER_ROWS - 1) + 3], shift(16), shift(18), "briarRoute", tileCenter(10, 2))

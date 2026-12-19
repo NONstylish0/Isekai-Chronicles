@@ -29,6 +29,7 @@ export const uiElements = {
   mainMenu: null,
   interactionHint: null,
   dialogueBox: null,
+  dialogueEyebrow: null,
   dialogueName: null,
   dialogueText: null,
   dialogueContinue: null,

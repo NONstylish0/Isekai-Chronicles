@@ -48,6 +48,16 @@ export function openDialogue(player, activeMapKey, menuOpen) {
   return true;
 }
 
+// Show a short message from a building, such as the health center or the shop.
+// The normal dialogue box is used, so E closes it and walking stops.
+export function openServiceMessage(name, text) {
+  dialogueState.npc = { name, dialogue: [text] };
+  dialogueState.line = 0;
+  dialogueState.open = true;
+  dialogueState.mode = "service";
+  openDialogueUI(dialogueState.npc, "service", text, "Press E to close", false);
+}
+
 export function advanceDialogue() {
   if (!dialogueState.npc) return false;
 

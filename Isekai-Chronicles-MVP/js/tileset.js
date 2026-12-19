@@ -801,6 +801,65 @@ const TREANT = [
   "..rrrr....rrrr.."
 ];
 
+// ---------- Service signs ----------
+// A wooden sign post with a board that names the building behind it.
+const SIGN_HEALTH = [
+  "................",
+  "....XXXXXXXX....",
+  "....X%%%%%%X....",
+  "....X%%pp%%X....",
+  "....X%pppp%X....",
+  "....X%%pp%%X....",
+  "....X%%pp%%X....",
+  "....X%%%%%%X....",
+  "....XXXXXXXX....",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  "......XXXX......",
+  "................"
+];
+
+const SIGN_SHOP = [
+  "................",
+  "....XXXXXXXX....",
+  "....XccccccX....",
+  "....Xcc&&&&X....",
+  "....Xc&&&&&X....",
+  "....Xc&&&&&X....",
+  "....Xcc&&&&X....",
+  "....XccccccX....",
+  "....XXXXXXXX....",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  "......XXXX......",
+  "................"
+];
+
+const SIGN_GUILD = [
+  "................",
+  "....XXXXXXXX....",
+  "....XccccccX....",
+  "....Xc%%%%cX....",
+  "....Xc%pp%cX....",
+  "....Xc%%%%cX....",
+  "....Xcc%%ccX....",
+  "....XccccccX....",
+  "....XXXXXXXX....",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  ".......XX.......",
+  "......XXXX......",
+  "................"
+];
+
 // ---------- The tile set ----------
 // Order here is the order of tiles in the atlas (8 tiles per row).
 
@@ -841,6 +900,9 @@ export const TILES = {
   stonewall_1: STONEWALL_1,
   fence_1: FENCE_1,
   fence_v: FENCE_V,
+  sign_health: SIGN_HEALTH,
+  sign_shop: SIGN_SHOP,
+  sign_guild: SIGN_GUILD,
   // Hero: neutral frame and walk step frame for each facing
   hero_down: HERO_DOWN,
   hero_down_2: HERO_DOWN_2,
