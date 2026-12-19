@@ -8,6 +8,16 @@ const WOODS_COLS = 32;
 const WOODS_ROWS = 26;
 const FOREST_COLS = 32;
 const FOREST_ROWS = 24;
+const VILLAGE_COLS = 22;
+const VILLAGE_ROWS = 18;
+const BRIAR_COLS = 22;
+const BRIAR_ROWS = 36;
+const AMBER_COLS = 36;
+const AMBER_ROWS = 28;
+const GROVE_COLS = 36;
+const GROVE_ROWS = 30;
+const IRONPEAK_COLS = 36;
+const IRONPEAK_ROWS = 24;
 
 // Every map has a ring of non-walkable scenery around its playable core.
 // The core keeps its old tile coordinates, then moves inward by this many tiles.
@@ -59,6 +69,30 @@ function wrapInSceneryBuffer(coreWorld, coreCols, coreRows, sceneryAt) {
     }
   }
   return world;
+}
+
+// A house is drawn from roof tiles, wall tiles and one door tile.
+// door.side says if the door is on the top row or the bottom row.
+function addHouse(world, left, top, width, height, door) {
+  const doorOnTop = door.side === "top";
+  const roofRows = doorOnTop ? height - 1 : Math.min(3, height - 2);
+  for (let y = top; y < top + height; y++) {
+    for (let x = left; x < left + width; x++) {
+      const rowFromTop = y - top;
+      const isRoof = doorOnTop ? rowFromTop > 0 : rowFromTop < roofRows;
+      world[y][x] = isRoof ? "roof" : "wall";
+    }
+  }
+  const doorRow = doorOnTop ? top : top + height - 1;
+  world[doorRow][door.col] = "door";
+  // Windows sit on the wall row beside the door (or above the door on small houses).
+  const windowRow = doorOnTop ? top : top + height - 2;
+  if (width >= 4) {
+    world[windowRow][left + 1] = "window";
+    world[windowRow][left + width - 2] = "window";
+  } else if (!doorOnTop) {
+    world[windowRow][door.col] = "window";
+  }
 }
 
 // ---------- Starting Meadow ----------
@@ -155,34 +189,11 @@ for (let y = 9; y <= 11; y++) {
   for (let x = 1; x < TOWN_COLS - 1; x++) townWorld[y][x] = "path";
 }
 
-// A house is drawn from roof tiles, wall tiles and one door tile.
-// door.side says if the door is on the top row or the bottom row.
-function addHouse(left, top, width, height, door) {
-  const doorOnTop = door.side === "top";
-  const roofRows = doorOnTop ? height - 1 : Math.min(3, height - 2);
-  for (let y = top; y < top + height; y++) {
-    for (let x = left; x < left + width; x++) {
-      const rowFromTop = y - top;
-      const isRoof = doorOnTop ? rowFromTop > 0 : rowFromTop < roofRows;
-      townWorld[y][x] = isRoof ? "roof" : "wall";
-    }
-  }
-  const doorRow = doorOnTop ? top : top + height - 1;
-  townWorld[doorRow][door.col] = "door";
-  // Windows sit on the wall row beside the door (or above the door on small houses).
-  const windowRow = doorOnTop ? top : top + height - 2;
-  if (width >= 4) {
-    townWorld[windowRow][left + 1] = "window";
-    townWorld[windowRow][left + width - 2] = "window";
-  } else if (!doorOnTop) {
-    townWorld[windowRow][door.col] = "window";
-  }
-}
-
-addHouse(4, 3, 6, 5, { col: 6, side: "bottom" });
-addHouse(20, 3, 6, 5, { col: 22, side: "bottom" });
-addHouse(4, 14, 6, 5, { col: 6, side: "top" });
-addHouse(20, 14, 6, 5, { col: 22, side: "top" });
+// Houses in the town. addHouse is shared with the other towns on the map.
+addHouse(townWorld, 4, 3, 6, 5, { col: 6, side: "bottom" });
+addHouse(townWorld, 20, 3, 6, 5, { col: 22, side: "bottom" });
+addHouse(townWorld, 4, 14, 6, 5, { col: 6, side: "top" });
+addHouse(townWorld, 20, 14, 6, 5, { col: 22, side: "top" });
 townWorld[13][6] = "path";
 townWorld[13][22] = "path";
 for (let x = 14; x <= 16; x++) townWorld[0][x] = "path";
@@ -202,15 +213,15 @@ for (let y = 23; y <= 25; y++) {
   for (let x = 1; x <= TOWN_COLS - 2; x++) townWorld[y][x] = "path";
 }
 
-addHouse(30, 3, 3, 5, { col: 31, side: "bottom" });
-addHouse(37, 3, 6, 5, { col: 39, side: "bottom" });
-addHouse(30, 13, 3, 5, { col: 31, side: "bottom" });
-addHouse(37, 13, 6, 5, { col: 39, side: "bottom" });
-addHouse(30, 19, 3, 4, { col: 31, side: "bottom" });
-addHouse(37, 19, 6, 4, { col: 39, side: "bottom" });
-addHouse(4, 27, 6, 4, { col: 6, side: "top" });
-addHouse(20, 27, 6, 4, { col: 22, side: "top" });
-addHouse(37, 27, 6, 4, { col: 39, side: "top" });
+addHouse(townWorld, 30, 3, 3, 5, { col: 31, side: "bottom" });
+addHouse(townWorld, 37, 3, 6, 5, { col: 39, side: "bottom" });
+addHouse(townWorld, 30, 13, 3, 5, { col: 31, side: "bottom" });
+addHouse(townWorld, 37, 13, 6, 5, { col: 39, side: "bottom" });
+addHouse(townWorld, 30, 19, 3, 4, { col: 31, side: "bottom" });
+addHouse(townWorld, 37, 19, 6, 4, { col: 39, side: "bottom" });
+addHouse(townWorld, 4, 27, 6, 4, { col: 6, side: "top" });
+addHouse(townWorld, 20, 27, 6, 4, { col: 22, side: "top" });
+addHouse(townWorld, 37, 27, 6, 4, { col: 39, side: "top" });
 
 for (let y = 27; y <= 30; y++) {
   for (let x = 27; x <= 31; x++) townWorld[y][x] = "water";
@@ -400,12 +411,18 @@ const elderwoodWorld = elderwoodLayout.map((line) =>
   [...line].map((symbol) => forestTileBySymbol[symbol])
 );
 
-// Forest edge: staggered tree clusters with bushes and rocks, except the west gates.
+// North trail: from the main road up to a gate that leads to Willow Village.
+for (let y = 0; y <= 8; y++) {
+  for (let x = 15; x <= 16; x++) elderwoodWorld[y][x] = "path";
+}
+
+// Forest edge: staggered tree clusters with bushes and rocks, except the gates.
 for (let y = 0; y < FOREST_ROWS; y++) {
   for (let x = 0; x < FOREST_COLS; x++) {
     const onEdge = x === 0 || y === 0 || x === FOREST_COLS - 1 || y === FOREST_ROWS - 1;
     if (!onEdge) continue;
     if (x === 0 && (y === 8 || y === 18)) continue;
+    if (y === 0 && (x === 15 || x === 16)) continue;
     elderwoodWorld[y][x] = forestClusterTile(x, y, 23);
   }
 }
@@ -418,6 +435,386 @@ const elderwoodMap = wrapInSceneryBuffer(elderwoodWorld, FOREST_COLS, FOREST_ROW
 for (let x = 0; x < SCENERY_BUFFER; x++) {
   elderwoodMap[shift(8)][x] = "path";
   elderwoodMap[shift(18)][x] = "path";
+}
+// The north trail goes on into the trees.
+for (let y = 0; y < SCENERY_BUFFER; y++) {
+  for (let x = shift(15); x <= shift(16); x++) elderwoodMap[y][x] = "path";
+}
+
+// ---------- Willow Village ----------
+
+// Willow Village is a quiet home village and the first stop of the north journey.
+const villageWorld = Array.from({ length: VILLAGE_ROWS }, (_, y) =>
+  Array.from({ length: VILLAGE_COLS }, (_, x) => {
+    if (x === 0 || y === 0 || x === VILLAGE_COLS - 1 || y === VILLAGE_ROWS - 1) return "tree";
+    return "grass";
+  })
+);
+
+// Main road between the north and south gates, with lanes to the front doors.
+for (let y = 0; y < VILLAGE_ROWS; y++) {
+  villageWorld[y][10] = "path";
+  villageWorld[y][11] = "path";
+}
+for (let x = 5; x <= 16; x++) villageWorld[8][x] = "path";
+for (let y = 6; y <= 8; y++) {
+  villageWorld[y][5] = "path";
+  villageWorld[y][16] = "path";
+}
+for (let x = 6; x <= 16; x++) villageWorld[10][x] = "path";
+
+// Two homes on the north side and two bigger houses on the south side.
+addHouse(villageWorld, 3, 2, 5, 4, { col: 5, side: "bottom" });
+addHouse(villageWorld, 14, 2, 5, 4, { col: 16, side: "bottom" });
+addHouse(villageWorld, 3, 11, 6, 4, { col: 6, side: "top" });
+addHouse(villageWorld, 14, 11, 5, 4, { col: 16, side: "top" });
+
+// Flowers and trees around the village green.
+for (const [x, y] of [[8, 1], [9, 1], [12, 1], [13, 1], [8, 6], [9, 6], [12, 6], [13, 6], [1, 4], [1, 5], [20, 4], [20, 5], [1, 10], [20, 10], [1, 11], [20, 11], [12, 16], [13, 16]]) {
+  if (villageWorld[y][x] === "grass") villageWorld[y][x] = "flower";
+}
+for (const [x, y] of [[2, 1], [19, 1], [2, 8], [19, 8], [2, 15], [19, 15], [13, 15], [9, 16], [3, 16], [18, 16]]) {
+  if (villageWorld[y][x] === "grass") villageWorld[y][x] = "tree";
+}
+
+const VILLAGE_MAP_COLS = VILLAGE_COLS + SCENERY_BUFFER * 2;
+const VILLAGE_MAP_ROWS = VILLAGE_ROWS + SCENERY_BUFFER * 2;
+const villageMap = wrapInSceneryBuffer(villageWorld, VILLAGE_COLS, VILLAGE_ROWS,
+  (x, y) => forestClusterTile(x, y, 31, false));
+// Village gates lead on into the trees.
+for (let y = 0; y < SCENERY_BUFFER; y++) {
+  for (let x = shift(10); x <= shift(11); x++) villageMap[y][x] = "path";
+}
+for (let y = shift(VILLAGE_ROWS); y < VILLAGE_MAP_ROWS; y++) {
+  for (let x = shift(10); x <= shift(11); x++) villageMap[y][x] = "path";
+}
+
+// ---------- Briar Route ----------
+
+// Briar Route is a winding country road between Willow Village and Amber City.
+// Legend: T tree, B bush, R rock, c cliff, * flower, . grass, " tall grass, : path
+const briarLayout = [
+  "TTTTTTTTTT::TTTTTTTTTT",
+  "T..T......::...\"\"\"...T",
+  "T..\"\"\"....::..\"\"\"\"\"..T",
+  "T.\"\"\"\"\"...::.\"\"\"\"\"\"\".T",
+  "T.\"\"\"\"\"...::.\"\"\"\"\"\"\".T",
+  "T..\"\"\"....::..\"\"\"\"\"..T",
+  "T..B......::...T..cccT",
+  "T..T......::::::::...T",
+  "T.....T...::::::::...T",
+  "T..\"\"\"..........::...T",
+  "T.\"\"\"\"\".....T...::...T",
+  "T.\"\"\"\"\"..B...T..::.\"\"T",
+  "T.\"\"\"\"\"....T....::.\"\"T",
+  "T..\"\"\".......R..::.\"\"T",
+  "T.B...T.......T.::.\"\"T",
+  "T.T..B.:::::::::::...T",
+  "T......:::::::::::...T",
+  "T...T..::............T",
+  "T..\"\"..::..\"\"\"...\"\"..T",
+  "T.\"\"\"\".::.\"\"\"\"\".\"\"\"\".T",
+  "T.\"\"\"\".::.\"\"\"\"\".\"\"\"\".T",
+  "T..\"\"..::.\"\"\"\"\".\"\"\"\".T",
+  "T..\"\"..::..\"\"\"...\"\"..T",
+  "T......::........ccccT",
+  "T......:::::::.......T",
+  "T......:::::::.......T",
+  "T...\"\"\".....::..\"\"\"..T",
+  "T..\"\"\"\"\"....::.\"\"\"\"\".T",
+  "T..\"\"\"\"\"....::.\"\"\"\"\".T",
+  "T..\"\"\"\"\"....::.\"\"\"\"\".T",
+  "T...\"\"\"...::::..\"\"\"..T",
+  "T.........::::.......T",
+  "T..\"\"\"\"...::..\"\"\"\"\"..T",
+  "T.\"\"\"\"\"\"..::..\"\"\"\"\"..T",
+  "T..\"\"\"\"...::...\"\"\"...T",
+  "TTTTTTTTTT::TTTTTTTTTT"
+];
+
+const briarTileBySymbol = {
+  T: "tree",
+  B: "bush",
+  R: "rock",
+  c: "cliff",
+  "*": "flower",
+  ".": "grass",
+  '"': "tallgrass",
+  ":": "path"
+};
+
+const briarWorld = briarLayout.map((line) => [...line].map((symbol) => briarTileBySymbol[symbol]));
+
+// Scatter trees, bushes and flowers over the grass, clear of paths, cliffs and tall grass.
+for (let y = 1; y < BRIAR_ROWS - 1; y++) {
+  for (let x = 1; x < BRIAR_COLS - 1; x++) {
+    if (briarWorld[y][x] !== "grass") continue;
+    let keepClear = false;
+    for (let dy = -1; dy <= 1 && !keepClear; dy++) {
+      for (let dx = -1; dx <= 1 && !keepClear; dx++) {
+        const neighbor = briarWorld[y + dy][x + dx];
+        if (neighbor === "tallgrass" || neighbor === "path" || neighbor === "cliff") keepClear = true;
+      }
+    }
+    if (keepClear) continue;
+    if ((x * 5 + y * 11) % 17 === 0) briarWorld[y][x] = "tree";
+    if ((x * 7 + y * 13) % 23 === 0) briarWorld[y][x] = "bush";
+    if ((x * 13 + y * 7) % 19 === 0) briarWorld[y][x] = "flower";
+    if ((x * 11 + y * 5) % 41 === 0) briarWorld[y][x] = "rock";
+  }
+}
+
+// Route edge: tree clusters with bushes and rocks, except the two gates.
+for (let y = 0; y < BRIAR_ROWS; y++) {
+  for (let x = 0; x < BRIAR_COLS; x++) {
+    const onEdge = x === 0 || y === 0 || x === BRIAR_COLS - 1 || y === BRIAR_ROWS - 1;
+    if (!onEdge) continue;
+    if ((y === 0 || y === BRIAR_ROWS - 1) && (x === 10 || x === 11)) continue;
+    briarWorld[y][x] = forestClusterTile(x, y, 37);
+  }
+}
+
+const BRIAR_MAP_COLS = BRIAR_COLS + SCENERY_BUFFER * 2;
+const BRIAR_MAP_ROWS = BRIAR_ROWS + SCENERY_BUFFER * 2;
+const briarMap = wrapInSceneryBuffer(briarWorld, BRIAR_COLS, BRIAR_ROWS,
+  (x, y) => forestClusterTile(x, y, 37, false));
+// The route goes on into the trees at both gates.
+for (let y = 0; y < SCENERY_BUFFER; y++) {
+  for (let x = shift(10); x <= shift(11); x++) briarMap[y][x] = "path";
+}
+for (let y = shift(BRIAR_ROWS); y < BRIAR_MAP_ROWS; y++) {
+  for (let x = shift(10); x <= shift(11); x++) briarMap[y][x] = "path";
+}
+
+// ---------- Amber City ----------
+
+// Amber City is a busy market city, like the first big city on a journey.
+const amberWorld = Array.from({ length: AMBER_ROWS }, (_, y) =>
+  Array.from({ length: AMBER_COLS }, (_, x) => {
+    if (x === 0 || y === 0 || x === AMBER_COLS - 1 || y === AMBER_ROWS - 1) return "tree";
+    return "grass";
+  })
+);
+
+// North-south avenue between the two gates, a wide cross street and a small plaza.
+for (let y = 0; y < AMBER_ROWS; y++) {
+  for (let x = 16; x <= 18; x++) amberWorld[y][x] = "path";
+}
+for (let y = 12; y <= 14; y++) {
+  for (let x = 5; x <= 30; x++) amberWorld[y][x] = "path";
+}
+for (let y = 10; y <= 16; y++) {
+  for (let x = 14; x <= 20; x++) amberWorld[y][x] = "path";
+}
+
+// A big hall on the north-west side and four houses around the streets.
+addHouse(amberWorld, 4, 4, 7, 5, { col: 7, side: "bottom" });
+for (let y = 9; y <= 11; y++) amberWorld[y][7] = "path";
+addHouse(amberWorld, 3, 17, 5, 4, { col: 5, side: "top" });
+for (let y = 15; y <= 16; y++) amberWorld[y][5] = "path";
+addHouse(amberWorld, 10, 17, 5, 4, { col: 12, side: "top" });
+for (let y = 15; y <= 16; y++) amberWorld[y][12] = "path";
+addHouse(amberWorld, 21, 4, 5, 4, { col: 23, side: "bottom" });
+for (let y = 8; y <= 11; y++) amberWorld[y][23] = "path";
+addHouse(amberWorld, 24, 17, 6, 4, { col: 26, side: "top" });
+for (let y = 15; y <= 16; y++) amberWorld[y][26] = "path";
+
+// A small pond with a sand bank in the north-east corner.
+for (let y = 3; y <= 7; y++) {
+  for (let x = 28; x <= 33; x++) {
+    if ((x === 28 || x === 33) && (y === 3 || y === 7)) continue;
+    if (amberWorld[y][x] === "grass") amberWorld[y][x] = "shore";
+  }
+}
+for (let x = 30; x <= 31; x++) {
+  amberWorld[4][x] = "water";
+  amberWorld[6][x] = "water";
+}
+for (let x = 29; x <= 32; x++) amberWorld[5][x] = "water";
+
+// Flowers, trees and rocks along the streets.
+for (const [x, y] of [[13, 9], [21, 9], [13, 16], [21, 16], [2, 10], [3, 10], [2, 11], [3, 11], [12, 8], [13, 8], [27, 8], [27, 9], [34, 10], [34, 11], [2, 22], [3, 22], [2, 23], [3, 23], [12, 22], [13, 22], [12, 23], [13, 23], [32, 22], [33, 22], [32, 23], [33, 23], [20, 22], [21, 23], [10, 23], [26, 8]]) {
+  if (amberWorld[y][x] === "grass") amberWorld[y][x] = "flower";
+}
+for (const [x, y] of [[2, 2], [13, 2], [34, 2], [21, 2], [2, 25], [14, 25], [21, 25], [34, 25], [2, 15], [2, 16], [34, 15], [34, 16], [10, 9], [27, 11], [11, 25]]) {
+  if (amberWorld[y][x] === "grass") amberWorld[y][x] = "tree";
+}
+for (const [x, y] of [[12, 15], [20, 8], [9, 23]]) {
+  if (amberWorld[y][x] === "grass") amberWorld[y][x] = "rock";
+}
+
+const AMBER_MAP_COLS = AMBER_COLS + SCENERY_BUFFER * 2;
+const AMBER_MAP_ROWS = AMBER_ROWS + SCENERY_BUFFER * 2;
+const amberMap = wrapInSceneryBuffer(amberWorld, AMBER_COLS, AMBER_ROWS,
+  (x, y) => forestClusterTile(x, y, 41, false));
+// The city gates lead on into the trees.
+for (let y = 0; y < SCENERY_BUFFER; y++) {
+  for (let x = shift(16); x <= shift(18); x++) amberMap[y][x] = "path";
+}
+for (let y = shift(AMBER_ROWS); y < AMBER_MAP_ROWS; y++) {
+  for (let x = shift(16); x <= shift(18); x++) amberMap[y][x] = "path";
+}
+
+// ---------- Gloom Grove ----------
+
+// Gloom Grove is a big jungle between Amber City and Ironpeak City. A trail
+// runs from the south gate to the north gate through a loop. Side trails lead
+// to tall-grass clearings, a pond in the north-east and a pond-side path.
+// Legend: T tree, R rock, B bush, * flower, . dark grass, " tall grass,
+//         : path, g light clearing grass, W water, S shore
+const groveLayout = [
+  "TTTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTT",
+  "T.T....T......gggggggg.......T..T..T",
+  "T.T.ggg........gggggggggg.....gggg..T",
+  "T..ggggg....gg\"\"\"::\"\"\"gg....gggggg.T",
+  "T.ggggggg...gg\"\"\"::\"\"\"gg...ggSSSSSg.T",
+  "T.gg\"\"\"gg...gg\"\"\"::\"\"\"gg...gSSWWWSS.T",
+  "T.g\"\"\"\"\"g...gg\"\"\"::\"\"\"gg...gSWWWWWS.T",
+  "T.g\"\"\"\"\"g...gg\"\"\"::\"\"\"gg.::gSSWWWSS.T",
+  "T..g\"\"\"g....gggg::gggg..::ggSSSSSg.T",
+  "T..T.....::......::......::.gggggg.T",
+  "T.....T..::......::......::..gggg..T",
+  "T....T..............::::::::::::::::::..T.....",
+  "T.....T............::::::::::::::::::....B...",
+  "T..T.....::*............*::....T...",
+  "T...ggg..::..............::..gggg..",
+  "T..ggggg.::.....\"\"\"\".....::.gggggg.",
+  "T.gg\"\"ggg::...\"\"\"\"\"\"\"\"...::gggg\"\"gg",
+  "T.g\"\"\"\"::::..\"\"\"\"\"\"\"\"\"\"..::::g\"\"\"\"g",
+  "T.g\"\"\"\"::::..\"\"\"\"\"\"\"\"\"\"..::::g\"\"\"\"g",
+  "T.g\"\"\"\"gg::...\"\"\"\"\"\"\"\"...::ggg\"\"\"\"g",
+  "T.g\"\"\"\"gg::*............*::ggg\"\"\"\"g",
+  "T.gg\"\"ggg::::::::::::::::::gggg\"\"gg",
+  "T...ggg...::::::::::::::::...gggg..T",
+  "T.T....T....B....::..T.....T....R..",
+  "T...T.....B......::....T.......B...",
+  "T.....T........T.::......T.........",
+  "T.T......R.......::...B.....T......",
+  "T....T...........::.......T........",
+  "T......T.......TT::..T......T......",
+  "TTTTTTTTTTTTTTTTT::TTTTTTTTTTTTTTTTT"
+];
+
+const groveTileBySymbol = {
+  T: "tree",
+  R: "rock",
+  B: "bush",
+  "*": "flower",
+  ".": "darkgrass",
+  '"': "tallgrass",
+  ":": "path",
+  g: "grass",
+  W: "water",
+  S: "shore"
+};
+
+const groveWorld = groveLayout.map((line) => [...line].map((symbol) => groveTileBySymbol[symbol]));
+
+// A few extra trees, rocks and flowers on the dark jungle floor, kept clear of
+// paths, tall grass, clearings and water so every grove stays easy to reach.
+for (let y = 1; y < GROVE_ROWS - 1; y++) {
+  for (let x = 1; x < GROVE_COLS - 1; x++) {
+    if (groveWorld[y][x] !== "darkgrass") continue;
+    let keepClear = false;
+    for (let dy = -1; dy <= 1 && !keepClear; dy++) {
+      for (let dx = -1; dx <= 1 && !keepClear; dx++) {
+        const neighbor = groveWorld[y + dy][x + dx];
+        if (["tallgrass", "path", "grass", "water", "shore"].includes(neighbor)) keepClear = true;
+      }
+    }
+    if (keepClear) continue;
+    if ((x * 5 + y * 11) % 19 === 0) groveWorld[y][x] = "tree";
+    if ((x * 7 + y * 13) % 29 === 0) groveWorld[y][x] = "rock";
+    if ((x * 13 + y * 7) % 23 === 0) groveWorld[y][x] = "flower";
+  }
+}
+
+// Jungle edge: staggered tree clusters with bushes and rocks, except the two gates.
+for (let y = 0; y < GROVE_ROWS; y++) {
+  for (let x = 0; x < GROVE_COLS; x++) {
+    const onEdge = x === 0 || y === 0 || x === GROVE_COLS - 1 || y === GROVE_ROWS - 1;
+    if (!onEdge) continue;
+    if ((y === 0 || y === GROVE_ROWS - 1) && (x === 17 || x === 18)) continue;
+    groveWorld[y][x] = forestClusterTile(x, y, 43);
+  }
+}
+
+const GROVE_MAP_COLS = GROVE_COLS + SCENERY_BUFFER * 2;
+const GROVE_MAP_ROWS = GROVE_ROWS + SCENERY_BUFFER * 2;
+const groveMap = wrapInSceneryBuffer(groveWorld, GROVE_COLS, GROVE_ROWS,
+  (x, y) => forestClusterTile(x, y, 43, false));
+// The trail goes on into the trees at both gates.
+for (let y = 0; y < SCENERY_BUFFER; y++) {
+  for (let x = shift(17); x <= shift(18); x++) groveMap[y][x] = "path";
+}
+for (let y = shift(GROVE_ROWS); y < GROVE_MAP_ROWS; y++) {
+  for (let x = shift(17); x <= shift(18); x++) groveMap[y][x] = "path";
+}
+
+// ---------- Ironpeak City ----------
+
+// Ironpeak City sits among cliffs and rocks, like a stone-built mountain city.
+const ironpeakWorld = Array.from({ length: IRONPEAK_ROWS }, (_, y) =>
+  Array.from({ length: IRONPEAK_COLS }, (_, x) => {
+    if (x === 0 || y === 0 || x === IRONPEAK_COLS - 1 || y === IRONPEAK_ROWS - 1) return "tree";
+    return "grass";
+  })
+);
+
+// Rocky cliff wall along the north edge, with trees behind the main road.
+for (let x = 1; x < IRONPEAK_COLS - 1; x++) {
+  ironpeakWorld[0][x] = (x >= 16 && x <= 18) ? "tree" : "cliff";
+}
+
+// Main road from the south gate, a cross street and the front doors.
+for (let y = 1; y < IRONPEAK_ROWS; y++) {
+  for (let x = 16; x <= 18; x++) ironpeakWorld[y][x] = "path";
+}
+for (let y = 11; y <= 13; y++) {
+  for (let x = 5; x <= 30; x++) ironpeakWorld[y][x] = "path";
+}
+
+// A big stone hall on the north-west side and four houses around the streets.
+addHouse(ironpeakWorld, 4, 3, 8, 5, { col: 7, side: "bottom" });
+for (let y = 8; y <= 10; y++) ironpeakWorld[y][7] = "path";
+addHouse(ironpeakWorld, 22, 3, 5, 4, { col: 24, side: "bottom" });
+for (let y = 7; y <= 10; y++) ironpeakWorld[y][24] = "path";
+addHouse(ironpeakWorld, 5, 15, 5, 4, { col: 7, side: "top" });
+ironpeakWorld[14][7] = "path";
+addHouse(ironpeakWorld, 23, 15, 5, 4, { col: 25, side: "top" });
+ironpeakWorld[14][25] = "path";
+
+// A small pond on the south-east side.
+for (let y = 15; y <= 19; y++) {
+  for (let x = 29; x <= 34; x++) {
+    if ((x === 29 || x === 34) && (y === 15 || y === 19)) continue;
+    if (ironpeakWorld[y][x] === "grass") ironpeakWorld[y][x] = "shore";
+  }
+}
+for (let x = 31; x <= 32; x++) {
+  ironpeakWorld[16][x] = "water";
+  ironpeakWorld[18][x] = "water";
+}
+for (let x = 30; x <= 33; x++) ironpeakWorld[17][x] = "water";
+
+// Rocks, trees and flowers between the streets.
+for (const [x, y] of [[28, 8], [29, 8], [30, 8], [31, 8], [28, 9], [13, 15], [21, 15], [21, 16], [33, 9], [2, 9], [2, 10]]) {
+  if (ironpeakWorld[y][x] === "grass") ironpeakWorld[y][x] = "rock";
+}
+for (const [x, y] of [[2, 1], [13, 1], [21, 1], [33, 1], [13, 21], [21, 21], [2, 21], [33, 21], [27, 15]]) {
+  if (ironpeakWorld[y][x] === "grass") ironpeakWorld[y][x] = "tree";
+}
+for (const [x, y] of [[3, 9], [4, 9], [12, 8], [20, 8], [2, 13], [33, 13], [3, 13], [4, 13], [12, 14], [20, 14], [30, 14], [32, 14], [2, 17], [33, 17]]) {
+  if (ironpeakWorld[y][x] === "grass") ironpeakWorld[y][x] = "flower";
+}
+
+const IRONPEAK_MAP_COLS = IRONPEAK_COLS + SCENERY_BUFFER * 2;
+const IRONPEAK_MAP_ROWS = IRONPEAK_ROWS + SCENERY_BUFFER * 2;
+const ironpeakMap = wrapInSceneryBuffer(ironpeakWorld, IRONPEAK_COLS, IRONPEAK_ROWS,
+  (x, y) => forestClusterTile(x, y, 47, false));
+// The south gate trail goes on into the trees.
+for (let y = shift(IRONPEAK_ROWS); y < IRONPEAK_MAP_ROWS; y++) {
+  for (let x = shift(16); x <= shift(18); x++) ironpeakMap[y][x] = "path";
 }
 
 // Scenery tiles (trees, bushes, rocks, flowers, fences) have a see-through background.
@@ -506,7 +903,69 @@ export const maps = {
       {
         row: shift(18), colMin: 0, colMax: shift(0), target: "town",
         spawn: tileCenter(41, 24)
-      }
+      },
+      ...exitRows([0, 1, 2, shift(0)], shift(15), shift(16), "willowVillage", tileCenter(10, 15))
+    ]
+  },
+  willowVillage: {
+    name: "Willow Village",
+    cols: VILLAGE_MAP_COLS,
+    rows: VILLAGE_MAP_ROWS,
+    world: villageMap,
+    ground: buildGroundWorld(villageMap, VILLAGE_MAP_COLS, VILLAGE_MAP_ROWS, "grass"),
+    spawn: tileCenter(10, 15),
+    exits: [
+      ...exitRows([0, 1, 2, shift(0)], shift(10), shift(11), "briarRoute", tileCenter(10, 33)),
+      ...exitRows([shift(VILLAGE_ROWS - 1), shift(VILLAGE_ROWS - 1) + 1, shift(VILLAGE_ROWS - 1) + 2, shift(VILLAGE_ROWS - 1) + 3], shift(10), shift(11), "elderwood", tileCenter(15, 2))
+    ]
+  },
+  briarRoute: {
+    name: "Briar Route",
+    cols: BRIAR_MAP_COLS,
+    rows: BRIAR_MAP_ROWS,
+    world: briarMap,
+    ground: buildGroundWorld(briarMap, BRIAR_MAP_COLS, BRIAR_MAP_ROWS, "grass"),
+    encounterTable: "briarRoute",
+    spawn: tileCenter(10, 33),
+    exits: [
+      ...exitRows([0, 1, 2, shift(0)], shift(10), shift(11), "amberCity", tileCenter(17, 25)),
+      ...exitRows([shift(BRIAR_ROWS - 1), shift(BRIAR_ROWS - 1) + 1, shift(BRIAR_ROWS - 1) + 2, shift(BRIAR_ROWS - 1) + 3], shift(10), shift(11), "willowVillage", tileCenter(10, 2))
+    ]
+  },
+  amberCity: {
+    name: "Amber City",
+    cols: AMBER_MAP_COLS,
+    rows: AMBER_MAP_ROWS,
+    world: amberMap,
+    ground: buildGroundWorld(amberMap, AMBER_MAP_COLS, AMBER_MAP_ROWS, "grass"),
+    spawn: tileCenter(17, 25),
+    exits: [
+      ...exitRows([0, 1, 2, shift(0)], shift(16), shift(18), "gloomGrove", tileCenter(17, 27)),
+      ...exitRows([shift(AMBER_ROWS - 1), shift(AMBER_ROWS - 1) + 1, shift(AMBER_ROWS - 1) + 2, shift(AMBER_ROWS - 1) + 3], shift(16), shift(18), "briarRoute", tileCenter(10, 2))
+    ]
+  },
+  gloomGrove: {
+    name: "Gloom Grove",
+    cols: GROVE_MAP_COLS,
+    rows: GROVE_MAP_ROWS,
+    world: groveMap,
+    ground: buildGroundWorld(groveMap, GROVE_MAP_COLS, GROVE_MAP_ROWS, "darkgrass"),
+    encounterTable: "gloomGrove",
+    spawn: tileCenter(17, 27),
+    exits: [
+      ...exitRows([0, 1, 2, shift(0)], shift(17), shift(18), "ironpeakCity", tileCenter(17, 21)),
+      ...exitRows([shift(GROVE_ROWS - 1), shift(GROVE_ROWS - 1) + 1, shift(GROVE_ROWS - 1) + 2, shift(GROVE_ROWS - 1) + 3], shift(17), shift(18), "amberCity", tileCenter(17, 25))
+    ]
+  },
+  ironpeakCity: {
+    name: "Ironpeak City",
+    cols: IRONPEAK_MAP_COLS,
+    rows: IRONPEAK_MAP_ROWS,
+    world: ironpeakMap,
+    ground: buildGroundWorld(ironpeakMap, IRONPEAK_MAP_COLS, IRONPEAK_MAP_ROWS, "grass"),
+    spawn: tileCenter(17, 21),
+    exits: [
+      ...exitRows([shift(IRONPEAK_ROWS - 1), shift(IRONPEAK_ROWS - 1) + 1, shift(IRONPEAK_ROWS - 1) + 2, shift(IRONPEAK_ROWS - 1) + 3], shift(16), shift(18), "gloomGrove", tileCenter(17, 2))
     ]
   }
 };

@@ -106,5 +106,16 @@ export const encounterTables = {
     { monsterId: "forestBoar", weight: 45 },
     { monsterId: "mossSpider", weight: 30 },
     { monsterId: "saplingTreant", weight: 25 }
+  ],
+  briarRoute: [
+    { monsterId: "slime", weight: 45 },
+    { monsterId: "wildWolf", weight: 35 },
+    { monsterId: "goblin", weight: 20 }
+  ],
+  gloomGrove: [
+    { monsterId: "goblin", weight: 35 },
+    { monsterId: "forestBoar", weight: 30 },
+    { monsterId: "mossSpider", weight: 25 },
+    { monsterId: "saplingTreant", weight: 10 }
   ]
 };
