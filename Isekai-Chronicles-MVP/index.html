@@ -9,154 +9,148 @@
 </head>
 <body>
   <main class="game-shell">
-    <header class="game-header">
-      <div class="brand">
-        <img class="brand-logo" src="assets/logo-icon.png" alt="Isekai Chronicles logo">
-        <div>
-          <p class="eyebrow">A PIXEL ADVENTURE RPG</p>
-          <h1>Isekai Chronicles</h1>
-        </div>
-      </div>
-      <button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu">
-        Main Menu
-      </button>
-    </header>
+    <h1 class="visually-hidden">Isekai Chronicles</h1>
+    <section class="game-screen" aria-label="Game screen">
 
-    <div class="game-screen">
-      <aside class="left-panel" aria-label="Player information">
-        <section class="player-card">
-          <div class="avatar" aria-hidden="true"></div>
-          <div>
-            <span class="eyebrow">ADVENTURER</span>
-            <strong id="player-level-summary">Level 1 · Wanderer</strong>
-          </div>
-        </section>
+      <!-- The map: one canvas that fills the screen -->
+      <div class="canvas-wrap">
+        <canvas id="game" width="320" height="180" aria-label="Top-down game world"></canvas>
 
-        <section class="rank-card">
-          <span class="eyebrow">ADVENTURE RANK</span>
-          <strong>Novice</strong>
-          <div class="rank-progress" aria-label="Rank progress">
-            <span></span>
-          </div>
-        </section>
+        <div id="interaction-hint" class="interaction-hint" hidden></div>
+        <div id="level-up-notification" class="level-up-notification" hidden></div>
 
-        <section class="progress-card">
-          <span><span class="eyebrow">GOLD</span><strong id="gold-value">0</strong></span>
-          <span><span class="eyebrow">XP</span><strong id="xp-value">0</strong></span>
-        </section>
-
-        <section class="hp-card">
-          <span class="eyebrow">ADVENTURER HP</span>
-          <strong id="player-hp-summary">30 / 30</strong>
-          <div class="hp-track"><span id="player-hp-bar"></span></div>
-        </section>
-
-        <section class="objective-card">
-          <span class="eyebrow">CURRENT OBJECTIVE</span>
-          <strong>Explore your surroundings</strong>
-          <p>Find your way through the meadow and town.</p>
-        </section>
-      </aside>
-
-      <section class="game-frame" aria-label="Game world">
-        <div class="world-header">
-          <div>
-            <span class="eyebrow">CURRENT LOCATION</span>
-            <strong id="location">Fantasy Town</strong>
-          </div>
-          <span class="coordinates" id="coordinates">15, 4</span>
-        </div>
-
-        <div class="canvas-wrap">
-          <canvas id="game" width="320" height="180" aria-label="Top-down game world"></canvas>
-          <div id="interaction-hint" class="interaction-hint" hidden></div>
-          <div id="level-up-notification" class="level-up-notification" hidden></div>
-
-          <section id="battle-screen" class="battle-screen" aria-label="Turn-based battle" hidden>
-            <div class="battle-field">
-              <div class="combatant enemy-combatant">
-                <div id="monster-avatar" class="monster-avatar monster-slime" aria-label="Wild Slime">
-                  <span></span>
-                </div>
-                <strong id="monster-name">Wild Slime</strong>
-                <div class="battle-hp">
-                  <span id="slime-hp-summary">18 / 18</span>
-                  <div class="hp-track slime-hp-track"><span id="slime-hp-bar"></span></div>
-                </div>
+        <section id="battle-screen" class="battle-screen" aria-label="Turn-based battle" hidden>
+          <div class="battle-field">
+            <div class="combatant enemy-combatant">
+              <div id="monster-avatar" class="monster-avatar monster-slime" aria-label="Wild Slime">
+                <span></span>
               </div>
-
-              <div class="combatant player-combatant">
-                <div class="battle-player-avatar" aria-hidden="true"></div>
-                <strong>Adventurer</strong>
-                <div class="battle-hp">
-                  <span id="battle-player-hp-summary">30 / 30</span>
-                  <div class="hp-track"><span id="battle-player-hp-bar"></span></div>
-                </div>
+              <strong id="monster-name">Wild Slime</strong>
+              <div class="battle-hp">
+                <span id="slime-hp-summary">18 / 18</span>
+                <div class="hp-track slime-hp-track"><span id="slime-hp-bar"></span></div>
               </div>
             </div>
 
-            <div class="battle-console">
-              <p id="battle-message">A wild Slime appeared!</p>
-              <div class="battle-actions">
-                <button id="basic-attack-button" type="button">Basic Attack</button>
-                <button id="battle-potion-button" type="button">Use Potion</button>
+            <div class="combatant player-combatant">
+              <div class="battle-player-avatar" aria-hidden="true"></div>
+              <strong>Adventurer</strong>
+              <div class="battle-hp">
+                <span id="battle-player-hp-summary">30 / 30</span>
+                <div class="hp-track"><span id="battle-player-hp-bar"></span></div>
               </div>
             </div>
-          </section>
+          </div>
 
-          <section id="dialogue-box" class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-name" hidden>
-            <div class="dialogue-name-row">
-              <span class="eyebrow">TOWN RESIDENT</span>
-              <strong id="dialogue-name"></strong>
+          <div class="battle-console">
+            <p id="battle-message">A wild Slime appeared!</p>
+            <div class="battle-actions">
+              <button id="basic-attack-button" type="button">Basic Attack</button>
+              <button id="battle-potion-button" type="button">Use Potion</button>
             </div>
-            <p id="dialogue-text"></p>
-            <span id="dialogue-continue" class="dialogue-continue">Press E to continue</span>
-            <div id="dialogue-choices" class="dialogue-choices" hidden>
-              <button id="quest-accept" type="button">Accept</button>
-              <button id="quest-decline" type="button">Decline</button>
-            </div>
-          </section>
+          </div>
+        </section>
 
-          <aside id="main-menu" class="main-menu" aria-label="Main menu" hidden>
+        <section id="dialogue-box" class="dialogue-box" role="dialog" aria-modal="true" aria-labelledby="dialogue-name" hidden>
+          <div class="dialogue-name-row">
+            <span class="eyebrow">TOWN RESIDENT</span>
+            <strong id="dialogue-name"></strong>
+          </div>
+          <p id="dialogue-text"></p>
+          <span id="dialogue-continue" class="dialogue-continue">Press E to continue</span>
+          <div id="dialogue-choices" class="dialogue-choices" hidden>
+            <button id="quest-accept" type="button">Accept</button>
+            <button id="quest-decline" type="button">Decline</button>
+          </div>
+        </section>
+
+        <aside id="main-menu" class="main-menu" aria-label="Main menu" hidden>
+          <div class="main-menu-panel">
             <div class="main-menu-heading">
-              <span class="eyebrow">ADVENTURER MENU</span>
+              <div class="brand">
+                <img class="brand-logo" src="assets/logo-icon.png" alt="Isekai Chronicles logo">
+                <div>
+                  <span class="eyebrow">ADVENTURER MENU</span>
+                  <h2>Isekai Chronicles</h2>
+                </div>
+              </div>
               <button id="menu-close" class="menu-close" type="button" aria-label="Close main menu">×</button>
             </div>
-            <nav class="menu-list">
-              <button type="button" data-menu="Character">Character</button>
-              <button type="button" data-menu="Inventory">Inventory</button>
-              <button type="button" data-menu="Quests">Quests</button>
-              <button type="button" data-placeholder="Map">Map</button>
-              <button type="button" data-placeholder="Settings">Settings</button>
-              <button type="button" data-new-game>New Game / Reset</button>
-            </nav>
-            <div id="menu-status" class="menu-status">Placeholder menu</div>
-          </aside>
+            <div class="main-menu-body">
+              <nav class="menu-list">
+                <button type="button" data-menu="Character">Character</button>
+                <button type="button" data-menu="Inventory">Inventory</button>
+                <button type="button" data-menu="Quests">Quests</button>
+                <button type="button" data-placeholder="Map">Map</button>
+                <button type="button" data-placeholder="Settings">Settings</button>
+                <button type="button" data-new-game>New Game / Reset</button>
+              </nav>
+              <div id="menu-status" class="menu-status">Choose a menu option.</div>
+            </div>
+            <div class="main-menu-foot">
+              <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> Move</span>
+              <span><kbd>E</kbd> Interact</span>
+              <span><kbd>M</kbd> / <kbd>Esc</kbd> Menu</span>
+              <span class="world-status"><span class="status-dot"></span> Meadow route stable</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- HUD: player icon, stats, location and objective over the map -->
+      <div class="hud" aria-label="Player status">
+        <header class="hud-top">
+          <section class="player-card hud-card">
+            <div class="avatar" aria-hidden="true"></div>
+            <div class="player-card-text">
+              <span class="eyebrow">ADVENTURER</span>
+              <strong id="player-level-summary">Level 1 · Wanderer</strong>
+              <span class="rank-line">Rank · <b>Novice</b></span>
+            </div>
+          </section>
+
+          <section class="hud-stats hud-card">
+            <span class="hud-stat">
+              <span class="eyebrow">GOLD</span>
+              <strong id="gold-value">0</strong>
+            </span>
+            <span class="hud-stat">
+              <span class="eyebrow">XP</span>
+              <strong id="xp-value">0</strong>
+            </span>
+            <span class="hud-stat hud-hp">
+              <span class="eyebrow">HP</span>
+              <strong id="player-hp-summary">30 / 30</strong>
+              <div class="hp-track"><span id="player-hp-bar"></span></div>
+            </span>
+          </section>
+
+          <div class="hud-right">
+            <section class="hud-location hud-card">
+              <span class="eyebrow">LOCATION</span>
+              <strong id="location">Fantasy Town</strong>
+              <span class="coordinates" id="coordinates">15, 4</span>
+            </section>
+            <button id="menu-button" class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu">
+              Menu
+            </button>
+          </div>
+        </header>
+
+        <div class="hud-bottom">
+          <section class="objective-card hud-card">
+            <span class="eyebrow">CURRENT OBJECTIVE</span>
+            <strong>Explore your surroundings</strong>
+            <p>Find your way through the meadow and town.</p>
+          </section>
+          <footer class="hud-foot">
+            <span class="hud-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>E</kbd> Interact · <kbd>M</kbd> Menu</span>
+            <span id="save-status" class="save-status" role="status" aria-live="polite">New game</span>
+          </footer>
         </div>
+      </div>
 
-        <div class="game-footer">
-          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span>
-          <span id="save-status" class="save-status" role="status" aria-live="polite">New game</span>
-          <button id="menu-button-footer" type="button">Menu</button>
-        </div>
-      </section>
-
-      <aside class="right-panel" aria-label="Controls and status">
-        <section>
-          <span class="eyebrow">CONTROLS</span>
-          <p><strong>Move</strong> WASD / Arrows</p>
-          <p><strong>Menu</strong> M / Escape</p>
-          <p><strong>Interact</strong> E</p>
-        </section>
-
-        <section>
-          <span class="eyebrow">WORLD STATUS</span>
-          <p class="world-status"><span class="status-dot"></span> Meadow route stable</p>
-        </section>
-      </aside>
-    </div>
-
-    <footer>Prototype 0.1 · World Foundation</footer>
+    </section>
   </main>
   <script type="module" src="js/main.js"></script>
 </body>

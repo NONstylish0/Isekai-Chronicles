@@ -25,7 +25,6 @@ export const uiElements = {
   monsterAvatar: null,
   battlePlayerAvatar: null,
   menuButton: null,
-  footerMenuButton: null,
   menuCloseButton: null,
   mainMenu: null,
   interactionHint: null,
@@ -71,9 +70,6 @@ export function initUI(elements, cb) {
 function setupEventListeners() {
   if (uiElements.menuButton) {
     uiElements.menuButton.addEventListener("click", () => callbacks.setMenuOpen?.(!callbacks.getMenuOpen?.()));
-  }
-  if (uiElements.footerMenuButton) {
-    uiElements.footerMenuButton.addEventListener("click", () => callbacks.setMenuOpen?.(!callbacks.getMenuOpen?.()));
   }
   if (uiElements.menuCloseButton) {
     uiElements.menuCloseButton.addEventListener("click", () => callbacks.setMenuOpen?.(false));

@@ -13,6 +13,8 @@ No build tools, packages, or internet connection are required.
 - Expanded Fantasy Town with more streets, houses, a pond, and two new townsfolk
 - Transitions between the meadow and town
 - Unified game screen with player, rank, location, and menu panels
+- Full-screen map canvas with the player card, stats, location, objective and save status as HUD overlays on the screen
+- Character, Inventory, Quests and the main menu open as overlay panels on top of the map, as do dialogue and battles
 - Placeholder Character, Inventory, Quests, Map, and Settings menu entries
 - Keyboard movement
 - Three interactable town NPCs with reusable dialogue

@@ -139,7 +139,7 @@ function setMenuOpen(open) {
   setMenuOpenUI(open);
   clearKeys();
   if (!open) dialogueModule.updateNearbyNpc(player, getActiveMapKey(), menuOpen);
-  if (open) uiElements.menuStatus.textContent = "Placeholder menu";
+  if (open) uiElements.menuStatus.textContent = "Choose a menu option.";
 }
 
 initUI(
@@ -168,7 +168,6 @@ initUI(
     monsterAvatar: document.querySelector("#monster-avatar"),
     battlePlayerAvatar: document.querySelector(".battle-player-avatar"),
     menuButton: document.querySelector("#menu-button"),
-    footerMenuButton: document.querySelector("#menu-button-footer"),
     menuCloseButton: document.querySelector("#menu-close"),
     mainMenu: document.querySelector("#main-menu"),
     interactionHint: document.querySelector("#interaction-hint"),
