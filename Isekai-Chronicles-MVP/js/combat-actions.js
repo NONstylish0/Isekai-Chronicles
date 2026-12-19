@@ -1,6 +1,21 @@
+// ---------- Combat actions ----------
 import { battleState, battleUI, callbacks } from "./combat.js";
 import { rollItemDrops, getEnemyLabel } from "./combat-helpers.js";
 import { victoryUI, defeatUI, endBattleUI } from "./ui-battle.js";
+
+// After the battle result appears, wait this long, then close the battle window.
+const BATTLE_AUTO_CLOSE_MS = 2000;
+
+// Close the battle by itself. The session check makes sure an old timer
+// cannot close a newer battle that started in the meantime.
+function scheduleBattleClose(outcome) {
+  const session = battleState.session;
+  window.setTimeout(() => {
+    if (battleState.open && battleState.outcome === outcome && battleState.session === session) {
+      endBattle();
+    }
+  }, BATTLE_AUTO_CLOSE_MS);
+}
 
 export function playerBasicAttack() {
   if (!battleState.currentMonster) return;
@@ -42,6 +57,7 @@ function handleVictory() {
   victoryUI(battleState.currentMonster, droppedItems);
   if (callbacks.onUpdateUI) callbacks.onUpdateUI();
   if (callbacks.onSaveProgress) callbacks.onSaveProgress();
+  scheduleBattleClose("victory");
 }
 
 function scheduleEnemyTurn() {
@@ -69,6 +85,7 @@ function handleDefeat() {
   battleState.outcome = "defeat";
   battleState.enemyTurn = false;
   defeatUI(battleState.currentMonster);
+  scheduleBattleClose("defeat");
 }
 
 export function useBattlePotion() {

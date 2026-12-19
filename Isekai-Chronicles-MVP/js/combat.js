@@ -3,6 +3,7 @@ import { startBattleUI } from "./ui-battle.js";
 
 export const battleState = {
   open: false,
+  session: 0,
   enemyTurn: false,
   outcome: null,
   currentMonster: null,
@@ -17,7 +18,6 @@ export const battleUI = {
   battleMessage: null,
   basicAttackButton: null,
   battlePotionButton: null,
-  battleReturnButton: null,
   monsterName: null,
   monsterAvatar: null
 };
@@ -90,6 +90,7 @@ export function startBattle(encounterTable) {
   if (!battleState.currentMonster) battleState.currentMonster = monsterDatabase.slime;
 
   battleState.open = true;
+  battleState.session += 1;
   battleState.enemyTurn = false;
   battleState.outcome = null;
   battleState.rewardsClaimed = false;

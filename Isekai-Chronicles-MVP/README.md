@@ -26,6 +26,7 @@ No build tools, packages, or internet connection are required.
 - Forest monsters: Forest Boar, Moss Spider, and Sapling Treant
 - Stronger woods monsters: Dire Wolf, Bog Wisp, and Forest Troll
 - Turn-based battles with Slime, Goblin, and Wild Wolf encounters
+- Victory and defeat messages close by themselves after 2 seconds, so no button press is needed to return to exploration
 - Weighted meadow encounter tables
 - Healing Potion inventory with monster drops and combat/out-of-combat use
 - Versioned local save data for player progress, inventory, quest state, and location

@@ -27,11 +27,12 @@ export function startBattleUI(monster) {
   }
   if (uiElements.battlePotionButton) uiElements.battlePotionButton.hidden = false;
   updateBattlePotionButton();
-  if (uiElements.battleReturnButton) uiElements.battleReturnButton.hidden = true;
   updateHpUI();
   window.setTimeout(() => uiElements.battleScreen?.classList.remove("encounter-flash"), 180);
 }
 
+// Victory and defeat only show the result message. The battle window then
+// closes by itself (see combat-actions.js).
 export function victoryUI(monster, droppedItems) {
   const enemyLabel = monster.name.startsWith("Wild ") ? monster.name : `Wild ${monster.name}`;
   if (uiElements.battleMessage) {
@@ -42,10 +43,6 @@ export function victoryUI(monster, droppedItems) {
   }
   if (uiElements.basicAttackButton) uiElements.basicAttackButton.hidden = true;
   if (uiElements.battlePotionButton) uiElements.battlePotionButton.hidden = true;
-  if (uiElements.battleReturnButton) {
-    uiElements.battleReturnButton.hidden = false;
-    uiElements.battleReturnButton.textContent = "Return to Exploration";
-  }
 }
 
 export function defeatUI(monster) {
@@ -53,10 +50,6 @@ export function defeatUI(monster) {
   if (uiElements.battleMessage) uiElements.battleMessage.textContent = `Defeat! The ${enemyLabel} defeated the Adventurer.`;
   if (uiElements.basicAttackButton) uiElements.basicAttackButton.hidden = true;
   if (uiElements.battlePotionButton) uiElements.battlePotionButton.hidden = true;
-  if (uiElements.battleReturnButton) {
-    uiElements.battleReturnButton.hidden = false;
-    uiElements.battleReturnButton.textContent = "Return to Exploration";
-  }
 }
 
 export function endBattleUI() {

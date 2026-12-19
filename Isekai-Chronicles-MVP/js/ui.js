@@ -21,7 +21,6 @@ export const uiElements = {
   battleMessage: null,
   basicAttackButton: null,
   battlePotionButton: null,
-  battleReturnButton: null,
   monsterName: null,
   monsterAvatar: null,
   battlePlayerAvatar: null,
@@ -57,7 +56,6 @@ export const callbacks = {
   declineQuest: null,
   playerBasicAttack: null,
   useBattlePotion: null,
-  endBattle: null,
   setMenuOpen: null,
   saveProgress: null,
   consumeHealingPotion: null,
@@ -91,9 +89,6 @@ function setupEventListeners() {
   }
   if (uiElements.battlePotionButton) {
     uiElements.battlePotionButton.addEventListener("click", callbacks.useBattlePotion);
-  }
-  if (uiElements.battleReturnButton) {
-    uiElements.battleReturnButton.addEventListener("click", callbacks.endBattle);
   }
   if (uiElements.newGameButton) {
     uiElements.newGameButton.addEventListener("click", callbacks.startNewGame);
