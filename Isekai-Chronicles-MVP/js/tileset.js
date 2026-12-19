@@ -524,84 +524,85 @@ const FLOWER_3 = [
 // ---------- Hero tiles (16 wide, 20 tall, feet at the bottom) ----------
 // Each facing has two tiles: a neutral frame and a walking step frame.
 
+// Brown hair, blue tunic, a red scarf and brown boots.
 const HERO_DOWN = [
   "................",
   ".....rrrrrr.....",
-  "....rwwwwwwr....",
-  "...rwwwwwwwwr...",
-  "..rwwvttttvwwr..",
-  "..rwttttttttwr..",
-  "..rwttrttrttwr..",
-  "..rwtsttttstwr..",
-  ".....rttttr.....",
-  "....ryzzzzyr....",
-  "...ryyzzzzyyr...",
-  "..ryyzzzzzzyyr..",
+  "....rEEEEEEr....",
+  "...rEEFFEEEEr...",
+  "..rEEFFFEEEEEr..",
+  "..rEEttEEttEEr..",
+  "..rEtrttttrtEr..",
+  "..rEsrttttrsEr..",
+  "....rsttttsr....",
+  "...rrllllllrr...",
+  "..ryyl%yzzzyyr..",
+  "..ryy%yzzzzyyr..",
   "..rtyyzzzzyytr..",
   "..r~~~~&&~~~~r..",
   "..rryzzzzzzyrr..",
-  "...r=~=rr=~=r...",
-  "...r=~=rr=~=r...",
-  "...r~~=rr=~~r...",
-  "..r~~~~rr~~~~r..",
-  "..r====rr====r.."
+  "...rbbr..rbbr...",
+  "...rabr..rabr...",
+  "..rXYXr..rXYXr..",
+  "..rXXXr..rXXXr..",
+  "..r===r..r===r.."
 ];
 
 const HERO_UP = [
   "................",
   ".....rrrrrr.....",
-  "....rwwwwwwr....",
-  "...rwwwwwwwwr...",
-  "..rwwwwwwwwwwr..",
-  "..rwwvwwwwvwwr..",
-  "..rwwvwwwwvwwr..",
-  "..rwwwvwwvwwwr..",
-  ".....rwwwwr.....",
-  "....ryzzzzyr....",
-  "...ryyzzzzyyr...",
-  "..ryyzzzzzzyyr..",
-  "..rtyyzzzzyytr..",
+  "....rEEEEEEr....",
+  "...rEEFFEEEEr...",
+  "..rEEFFFEEEEEr..",
+  "..rEEFFEEEEEEr..",
+  "..rEEFFEEEEEDr..",
+  "..rEEEEEEEDDEr..",
+  "...rEEEDDDDEr...",
+  "...rrllllllrr...",
+  "..rllllllllllr..",
+  "..rl%ll%%ll%lr..",
+  "..rtl%llll%ltr..",
   "..r~~~~&&~~~~r..",
   "..rryzzzzzzyrr..",
-  "...r=~=rr=~=r...",
-  "...r=~=rr=~=r...",
-  "...r~~=rr=~~r...",
-  "..r~~~~rr~~~~r..",
-  "..r====rr====r.."
+  "...rbbr..rbbr...",
+  "...rabr..rabr...",
+  "..rXYXr..rXYXr..",
+  "..rXXXr..rXXXr..",
+  "..r===r..r===r.."
 ];
 
 const HERO_LEFT = [
   "................",
-  "....rrrrrr......",
-  "...rwwwwwwr.....",
-  "..rwwwwwwwwr....",
-  "..rwwwttttwr....",
-  "..rwwttttttwr...",
-  "..rwtrttttwr....",
-  "..rwttstttwr....",
+  "...rrrrrr.......",
+  "..rEEEEEEr......",
+  ".rEEFFEEEEr.....",
+  ".rEEFFFEEEEr....",
+  "..rEEtttEEEr....",
+  "..rEtrtttEEr....",
+  "..rEsrtttEDr....",
   "....rttr........",
-  "...ryzzzzyr.....",
-  "...ryzzzzzyyr...",
-  "..ryyzzzzzzyyr..",
+  "...rrllllllrr...",
+  "..rzzyyzzyyllr..",
+  "..ryyzzzyyyl%r..",
   "..rtyyzzzzyytr..",
   "..r~~~~&&~~~~r..",
   "..rryzzzzzzyrr..",
-  "...r=~=rr=~=r...",
-  "...r=~=rr=~=r...",
-  "...r~~=rr=~~r...",
-  "..r~~~~rr~~~~r..",
-  "..r====rr====r.."
+  "...rbbr..rbbr...",
+  "...rabr..rabr...",
+  "..rXYXr..rXYXr..",
+  "..rXXXr..rXXXr..",
+  "..r===r..r===r.."
 ];
 
 // Walk step frame: the body moves up one pixel, the left foot lifts and the
 // right foot stays planted. It fits under every facing's upper body.
 const HERO_STEP_LEGS = [
-  "...r=~=rr=~=r...",
-  "...r=~=rr=~=r...",
-  "..r~~~=rr~~=r...",
-  "..r====rr=~~r...",
-  "........r~~~~r..",
-  "........r====r.."
+  "...rbbr..rbbr...",
+  "...rabr..rbbr...",
+  "..rXYXr..rbbr...",
+  "..r===r..rXYXr..",
+  "........rXXWr...",
+  "........r===r..."
 ];
 
 // Take the upper body of a facing tile (rows 1 to 14) and put the step legs under it.
