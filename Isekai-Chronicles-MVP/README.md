@@ -40,7 +40,7 @@ No build tools, packages, or internet connection are required.
 - Hand-made pixel art sprites for terrain, houses, trees, the hero, townsfolk and monsters
 - Tile-based graphics: every map tile, house, hero, townsperson and monster is drawn from one shared tile set (`js/tileset.js`), so all art matches
 - Hero walking animation: two hero tiles per facing (`hero_down` / `hero_down_2`, and so on), switched while the hero moves
-- Animated water and river tiles
+- Animated tiles: water, river and tall grass each have two frames in the tile set that play in turn
 - Saves use browser localStorage and are limited to the current browser profile
 - Keyboard controls only; mobile touch controls are planned
 - Hand-made pixel art sprites for terrain, houses, trees, the hero, townsfolk and monsters

@@ -150,6 +150,7 @@ const DARKGRASS_2 = tiled("7", [
 ]);
 
 // Tall grass: tall pointed blades on a deep green base, so it is easy to spot.
+// It has two frames: still blades and blades that lean over to sway.
 const TALL_BLADE = [".4", "43", "33", "23", "23", "13", "12"];
 const TALL_BLADE_SHORT = [".4", "43", "33", "23", "13", "12"];
 const TALLGRASS_1 = tiled("5", [
@@ -157,6 +158,19 @@ const TALLGRASS_1 = tiled("5", [
   [12, 0, TALL_BLADE], [14, 3, TALL_BLADE],
   [1, 8, TALL_BLADE_SHORT], [5, 8, TALL_BLADE_SHORT], [9, 9, TALL_BLADE_SHORT],
   [13, 8, TALL_BLADE_SHORT]
+]);
+
+// Sway frame: the blade tops lean one pixel to the right. The blades at the
+// right edge lean left instead, so every blade stays inside the 16-pixel tile.
+const TALL_BLADE_SWAY = ["..4", ".43", ".33", ".23", ".23", ".13", "12."];
+const TALL_BLADE_SWAY_SHORT = ["..4", ".43", ".33", ".23", ".13", "12."];
+const TALL_BLADE_SWAY_LEFT = flipGrid(TALL_BLADE_SWAY);
+const TALL_BLADE_SWAY_SHORT_LEFT = flipGrid(TALL_BLADE_SWAY_SHORT);
+const TALLGRASS_2 = tiled("5", [
+  [0, 0, TALL_BLADE_SWAY], [3, 2, TALL_BLADE_SWAY], [6, 0, TALL_BLADE_SWAY],
+  [9, 2, TALL_BLADE_SWAY], [12, 0, TALL_BLADE_SWAY], [13, 3, TALL_BLADE_SWAY_LEFT],
+  [1, 8, TALL_BLADE_SWAY_SHORT], [5, 8, TALL_BLADE_SWAY_SHORT],
+  [9, 9, TALL_BLADE_SWAY_SHORT], [12, 8, TALL_BLADE_SWAY_SHORT_LEFT]
 ]);
 
 // Dirt path with small pebbles.
@@ -798,6 +812,7 @@ export const TILES = {
   darkgrass_1: DARKGRASS_1,
   darkgrass_2: DARKGRASS_2,
   tallgrass_1: TALLGRASS_1,
+  tallgrass_2: TALLGRASS_2,
   path_1: PATH_1,
   path_2: PATH_2,
   flower_1: FLOWER_1,

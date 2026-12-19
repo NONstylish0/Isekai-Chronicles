@@ -11,7 +11,7 @@ import { drawTile, getTileUrl, TILES } from "./tileset.js";
 const TILE_VARIANTS = {
   grass: ["grass_1", "grass_2", "grass_3", "grass_4"],
   darkgrass: ["darkgrass_1", "darkgrass_2"],
-  tallgrass: ["tallgrass_1"],
+  tallgrass: ["tallgrass_1", "tallgrass_2"],
   path: ["path_1", "path_2"],
   flower: ["flower_1", "flower_2", "flower_3"],
   tree: ["tree_1", "tree_2"],
@@ -31,7 +31,8 @@ const TILE_VARIANTS = {
   door: ["door_1"]
 };
 
-const ANIMATED_TILES = new Set(["water", "river"]);
+// Tile types with frames that play in order over time (like the water frames).
+const ANIMATED_TILES = new Set(["water", "river", "tallgrass"]);
 
 // Pick a tile variant for a map cell. The hash mixes the column and the row,
 // so variants look scattered and no zebra pattern shows on the map.
