@@ -266,41 +266,58 @@ for (let x = shift(TOWN_COLS); x < TOWN_MAP_COLS; x++) {
 
 // ---------- Whisper Woods ----------
 
-const woodsWorld = Array.from({ length: WOODS_ROWS }, (_, y) =>
-  Array.from({ length: WOODS_COLS }, (_, x) => {
-    if (x === 0 || y === 0 || x === WOODS_COLS - 1 || y === WOODS_ROWS - 1) return "tree";
-    return "darkgrass";
-  })
-);
+// Whisper Woods is a forest route. A trail from the south gate opens into a
+// loop around a central grove. Side trails lead to four tall-grass clearings
+// and to a small pond in the north-east corner.
+// Legend: T tree, R rock, B bush, * flower, . dark grass, " tall grass,
+//         : path, g light clearing grass, W pond water, S sand bank
+const woodsLayout = [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T..T....T...gggggggg...T.......T",
+  "T..gggggg..g\"\"\"::\"\"\"g..gggggg..T",
+  "T.gggggggg.\"\"\"\"::\"\"\"\".ggSSSSSg.T",
+  "T.gg\"\"\"\"gg.\"\"\"\"::\"\"\"\".gSSWWWSS.T",
+  "T.g\"\"\"\"\"\"g.g\"\"\"::\"\"\"g.gSWWWWWS.T",
+  "T.g\"\"\"\"\"\"g..gg*::*gg:::SSWWWSS.T",
+  "T.gg\"\"\"\"gg..ggg::ggg:::gSSSSSg.T",
+  "T..gggggg......::...::gggggggg.T",
+  "T..B..::....T..::...::..T....B.T",
+  "T...T.::.......::...::..R......T",
+  "T..T..::::.:::::::::::..B......T",
+  "T.B...::::::::::::::::.*..T....T",
+  "T..T......::*......*::..T......T",
+  "T...ggg...::gg\"\"\"\"gg::....gggg.T",
+  "T..gggggg.::g\"\"\"\"\"\"g::..gggggg.T",
+  "T.gg\"\"\"gg:::gg\"\"\"\"gg:::ggg\"\"gg.T",
+  "T.g\"\"\"\"\"g:::*......*:::gg\"\"\"\"g.T",
+  "T.g\"\"\"\"\"g.::::::::::::.gg\"\"\"\"g.T",
+  "T.gg\"\"\"gg..::::::::::..ggg\"\"gg.T",
+  "T..ggggg....*..::..*...gggggg.T",
+  "T...ggg........::........gggg..T",
+  "T..T..*...T....::..*...B...T...T",
+  "T.B.....T..*...::...T....*..B..T",
+  "T..T....B...T..::..T...B...T...T",
+  "TTTTTTTTTTTTTTT::TTTTTTTTTTTTTTT"
+];
 
-// Branching paths: a south entrance corridor and a main east-west trail.
-for (let y = 3; y <= WOODS_ROWS - 1; y++) {
-  for (let x = 15; x <= 16; x++) woodsWorld[y][x] = "path";
-}
-for (let x = 3; x <= 28; x++) woodsWorld[18][x] = "path";
+const woodsTileBySymbol = {
+  T: "tree",
+  R: "rock",
+  B: "bush",
+  "*": "flower",
+  ".": "darkgrass",
+  '"': "tallgrass",
+  ":": "path",
+  g: "grass",
+  W: "water",
+  S: "shore"
+};
 
-// Tall-grass groves with the stronger wild monsters.
-for (let y = 5; y <= 15; y++) {
-  for (let x = 4; x <= 12; x++) woodsWorld[y][x] = "tallgrass";
-}
-for (let y = 5; y <= 15; y++) {
-  for (let x = 19; x <= 27; x++) woodsWorld[y][x] = "tallgrass";
-}
-for (let y = 21; y <= 23; y++) {
-  for (let x = 4; x <= 12; x++) woodsWorld[y][x] = "tallgrass";
-}
-for (let y = 21; y <= 23; y++) {
-  for (let x = 19; x <= 27; x++) woodsWorld[y][x] = "tallgrass";
-}
-for (let y = 2; y <= 3; y++) {
-  for (let x = 5; x <= 12; x++) woodsWorld[y][x] = "tallgrass";
-}
-for (let y = 2; y <= 3; y++) {
-  for (let x = 19; x <= 26; x++) woodsWorld[y][x] = "tallgrass";
-}
+const woodsWorld = woodsLayout.map((line) => [...line].map((symbol) => woodsTileBySymbol[symbol]));
 
-// Sparse trees, rocks and flowers on the dark forest floor.
-// Keep a clear ring next to tall grass and paths so groves are easy to enter and leave.
+// A few extra trees, rocks and flowers on the dark forest floor.
+// Keep a clear ring next to tall grass, paths and clearings so every grove stays
+// easy to enter and leave.
 for (let y = 1; y < WOODS_ROWS - 1; y++) {
   for (let x = 1; x < WOODS_COLS - 1; x++) {
     if (woodsWorld[y][x] !== "darkgrass") continue;
@@ -308,7 +325,7 @@ for (let y = 1; y < WOODS_ROWS - 1; y++) {
     for (let dy = -1; dy <= 1 && !keepClear; dy++) {
       for (let dx = -1; dx <= 1 && !keepClear; dx++) {
         const neighbor = woodsWorld[y + dy][x + dx];
-        if (neighbor === "tallgrass" || neighbor === "path") keepClear = true;
+        if (neighbor === "tallgrass" || neighbor === "path" || neighbor === "grass") keepClear = true;
       }
     }
     if (keepClear) continue;
