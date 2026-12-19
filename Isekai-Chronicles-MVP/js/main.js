@@ -8,7 +8,7 @@ import { townNpcs } from "./data/npc-data.js";
 import { maps } from "./world/maps.js";
 import { drawTileSprite, drawPlayerSprite, drawNpcSprite, getPlayerSpriteUrl } from "./sprites.js";
 import { createPlayer, awardXp as awardPlayerXp } from "./player.js";
-import { createInventory, consumeHealingPotion as consumePotion } from "./inventory.js";
+import { createInventory, consumeHealingPotion as consumePotion, consumeItem as consumeInventoryItem } from "./inventory.js";
 import { questStates, completeQuest, updateQuestObjectives as updateQuestProgress } from "./quests.js";
 import {
   initWorld,
@@ -34,12 +34,13 @@ import {
   updateHpUI,
   updateBattlePotionButton,
   showLevelUpNotification,
+  showNotice,
   setSaveStatus,
   setLocation,
   setCoordinates,
   setMenuOpen as setMenuOpenUI
 } from "./ui-progress.js";
-import { renderQuestMenu, renderCharacterMenu, renderInventoryMenu } from "./ui-menus.js";
+import { renderQuestMenu, renderCharacterMenu, renderInventoryMenu, renderShopMenu } from "./ui-menus.js";
 import * as dialogueModule from "./dialogue.js";
 import * as dialogueActions from "./dialogue-actions.js";
 import * as combatModule from "./combat.js";
@@ -59,6 +60,8 @@ let walkTimer = 0;
 let nearbyService = null;
 // How close the hero must stand to a building door to use its service.
 const SERVICE_RANGE = 26;
+// The health center the hero used last. A defeat sends the hero back here.
+let lastHealthCenter = null;
 // Seconds between the two walk frames while the hero is moving.
 const WALK_FRAME_SECONDS = 0.14;
 
@@ -71,7 +74,7 @@ function persistProgress() {
   const battle = combatModule.battleState;
   if (battle.open && battle.outcome !== "victory") return false;
 
-  const saveData = createSaveData(player, inventory, questStates, getActiveMapKey(), maps, itemDatabase);
+  const saveData = createSaveData(player, inventory, questStates, getActiveMapKey(), maps, itemDatabase, lastHealthCenter);
   return writeSave(saveData, setSaveStatus);
 }
 
@@ -87,6 +90,7 @@ function loadSavedProgress() {
 
   const applied = applySaveData(player, inventory, questStates, normalized, maps);
   setActiveMapKey(applied.mapKey);
+  lastHealthCenter = normalized.lastHealthCenter;
   setSaveStatus("Loaded");
   return true;
 }
@@ -171,6 +175,12 @@ function updateNearbyService() {
 function useService(service) {
   if (service.type === "health") {
     player.hp = player.maxHp;
+    // Remember this place. A defeat later sends the hero back here.
+    lastHealthCenter = {
+      mapKey: getActiveMapKey(),
+      col: service.col + MAP_SCENERY_BUFFER,
+      row: service.row + MAP_SCENERY_BUFFER
+    };
     updateHpUI();
     persistProgress();
     dialogueActions.openServiceMessage(service.name, `Welcome back. Your HP is now ${player.hp} / ${player.maxHp}. Come again if you get hurt.`);
@@ -178,16 +188,8 @@ function useService(service) {
   }
 
   if (service.type === "shop") {
-    const price = itemDatabase.healingPotion.price || 15;
-    if (player.gold < price) {
-      dialogueActions.openServiceMessage(service.name, `A Healing Potion costs ${price} gold. You do not have enough gold yet.`);
-      return true;
-    }
-    player.gold -= price;
-    inventory.healingPotion = (inventory.healingPotion || 0) + 1;
-    updatePlayerProgressUI();
-    persistProgress();
-    dialogueActions.openServiceMessage(service.name, `You bought 1 Healing Potion for ${price} gold. Gold left: ${player.gold}. Press E again after closing to buy one more.`);
+    setMenuOpen(true);
+    renderShopMenu();
     return true;
   }
 
@@ -197,6 +199,67 @@ function useService(service) {
   }
 
   return false;
+}
+
+// Buy one item from the shop list. Seeds change the hero for good; potions
+// go into the inventory.
+function buyItem(itemId) {
+  const item = itemDatabase[itemId];
+  if (!item) return { bought: false, message: "This item is not for sale." };
+  if (player.gold < item.price) {
+    return { bought: false, message: `You need ${item.price} gold for a ${item.name}.` };
+  }
+
+  player.gold -= item.price;
+  if (item.effect === "attack") {
+    player.attackDamage += item.attackAmount;
+  } else if (item.effect === "maxHp") {
+    player.maxHp += item.hpAmount;
+    player.hp += item.hpAmount;
+    updateHpUI();
+  } else {
+    inventory[itemId] = (inventory[itemId] || 0) + 1;
+  }
+
+  updatePlayerProgressUI();
+  persistProgress();
+  return { bought: true, message: `You bought 1 ${item.name} for ${item.price} gold.` };
+}
+
+// Use a healing item from the inventory menu.
+function useInventoryItem(itemId) {
+  const result = consumeInventoryItem(player, inventory, itemDatabase, itemId);
+  if (result.used) {
+    updateHpUI();
+    persistProgress();
+  }
+  return result;
+}
+
+// The hero fell in battle. Wake up at the last health center used.
+function handleDefeat() {
+  let targetMapKey = "town";
+  let targetX = maps.town.spawn.x;
+  let targetY = maps.town.spawn.y;
+  let notice = "You fell in battle. You wake up in Fantasy Town.";
+
+  if (lastHealthCenter && maps[lastHealthCenter.mapKey]) {
+    targetMapKey = lastHealthCenter.mapKey;
+    targetX = lastHealthCenter.col * TILE + TILE / 2;
+    targetY = lastHealthCenter.row * TILE + TILE / 2;
+    notice = "You fell in battle. You wake up at the Health Center.";
+  }
+
+  setActiveMapKey(targetMapKey);
+  player.x = targetX;
+  player.y = targetY;
+  player.hp = player.maxHp;
+
+  updateHpUI();
+  setLocation(maps[targetMapKey].name);
+  setCoordinates(Math.floor(player.x / TILE), Math.floor(player.y / TILE));
+  showNotice(notice);
+  persistProgress();
 }
 
 function setMenuOpen(open) {
@@ -269,6 +332,8 @@ initUI(
     setMenuOpen,
     saveProgress: persistProgress,
     consumeHealingPotion,
+    consumeItem: useInventoryItem,
+    buyItem,
     getMenuOpen: () => menuOpen
   }
 );
@@ -294,6 +359,7 @@ combatModule.initCombat(uiElements, {
   updateBattlePotionButton,
   onUpdateUI: updateHpUI,
   onSaveProgress: persistProgress,
+  onDefeat: handleDefeat,
   onBattleEnd: () => {
     clearKeys();
     setEncounterCooldown(ENCOUNTER_COOLDOWN_SECONDS);

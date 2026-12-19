@@ -2,7 +2,6 @@ import { uiElements, callbacks } from "./ui.js";
 import { quests as questDefinitions } from "./data/quest-data.js";
 import { xpRequiredForNextLevel } from "./player.js";
 
-let inventoryUsePotionHandler = null;
 
 export function renderQuestMenu() {
   const questStates = callbacks.getQuestStates();
@@ -54,30 +53,66 @@ export function renderCharacterMenu() {
 export function renderInventoryMenu() {
   const inventory = callbacks.getInventory();
   const itemDatabase = callbacks.getItemDatabase();
-  const potion = itemDatabase.healingPotion;
+  const ownedItems = Object.values(itemDatabase).filter((item) => (inventory[item.id] || 0) > 0);
+
+  let content = "<strong>Inventory</strong>";
+  if (ownedItems.length === 0) {
+    content += "<p>No items yet. Visit the Potion Shop in Amber City.</p>";
+  } else {
+    for (const item of ownedItems) {
+      const count = inventory[item.id] || 0;
+      content += `<div class="quest-entry inventory-entry">` +
+        `<div><strong>${item.name}</strong><span class="item-quantity">×${count}</span></div>` +
+        `<p>${item.description}</p>` +
+        (item.effect === "heal"
+          ? `<button class="item-use-button" data-use="${item.id}" type="button">Use ${item.name}</button>`
+          : "") +
+        `</div>`;
+    }
+  }
+  content += `<p id="inventory-message" class="inventory-message" aria-live="polite"></p>`;
 
   if (uiElements.menuStatus) {
-    uiElements.menuStatus.innerHTML =
-      "<strong>Inventory</strong>" +
-      `<div class="quest-entry inventory-entry">` +
-      `<div><strong>${potion.name}</strong><span class="item-quantity">×${inventory.healingPotion}</span></div>` +
-      `<p>${potion.description}</p>` +
-      `<button id="use-healing-potion-button" class="item-use-button" type="button">Use Healing Potion</button>` +
-      `<p id="inventory-message" class="inventory-message" aria-live="polite"></p>` +
-      `</div>`;
-    
-    const useButton = document.querySelector("#use-healing-potion-button");
-    if (useButton) {
-      if (inventoryUsePotionHandler) {
-        useButton.removeEventListener("click", inventoryUsePotionHandler);
-      }
-      inventoryUsePotionHandler = () => {
-        const result = callbacks.consumeHealingPotion?.();
+    uiElements.menuStatus.innerHTML = content;
+    for (const button of uiElements.menuStatus.querySelectorAll("[data-use]")) {
+      button.addEventListener("click", () => {
+        const result = callbacks.consumeItem?.(button.dataset.use);
         renderInventoryMenu();
-        const msgEl = document.querySelector("#inventory-message");
-        if (msgEl && result) msgEl.textContent = result.message;
-      };
-      useButton.addEventListener("click", inventoryUsePotionHandler);
+        const message = document.querySelector("#inventory-message");
+        if (message && result) message.textContent = result.message;
+      });
+    }
+  }
+}
+
+// The shop list opens in the menu panel. Buy buttons call back into main.js.
+export function renderShopMenu() {
+  const player = callbacks.getPlayer();
+  const inventory = callbacks.getInventory();
+  const itemDatabase = callbacks.getItemDatabase();
+
+  let content = "<strong>Potion Shop</strong>";
+  content += `<p>Gold: <b>${player.gold}</b></p>`;
+  for (const item of Object.values(itemDatabase)) {
+    const owned = inventory[item.id] || 0;
+    const ownedText = item.effect === "heal" ? ` You own ${owned}.` : "";
+    content += `<div class="quest-entry inventory-entry">` +
+      `<div><strong>${item.name}</strong><span class="item-quantity">${item.price} Gold</span></div>` +
+      `<p>${item.description}${ownedText}</p>` +
+      `<button class="item-use-button" data-buy="${item.id}" type="button">Buy ${item.name}</button>` +
+      `</div>`;
+  }
+  content += `<p id="shop-message" class="inventory-message" aria-live="polite"></p>`;
+
+  if (uiElements.menuStatus) {
+    uiElements.menuStatus.innerHTML = content;
+    for (const button of uiElements.menuStatus.querySelectorAll("[data-buy]")) {
+      button.addEventListener("click", () => {
+        const result = callbacks.buyItem?.(button.dataset.buy);
+        renderShopMenu();
+        const message = document.querySelector("#shop-message");
+        if (message && result) message.textContent = result.message;
+      });
     }
   }
 }

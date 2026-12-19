@@ -24,6 +24,7 @@ export const battleUI = {
 
 export const callbacks = {
   onBattleEnd: null,
+  onDefeat: null,
   onUpdateUI: null,
   onSaveProgress: null,
   updateBattlePotionButton: null,

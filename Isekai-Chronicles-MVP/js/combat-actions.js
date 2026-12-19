@@ -107,9 +107,7 @@ export function useBattlePotion() {
 export function endBattle() {
   if (!battleState.open || !battleState.outcome) return;
 
-  if (battleState.outcome === "defeat") {
-    callbacks.getPlayer().hp = callbacks.getPlayer().maxHp;
-  }
+  const wasDefeat = battleState.outcome === "defeat";
 
   battleState.open = false;
   battleState.enemyTurn = false;
@@ -119,6 +117,13 @@ export function endBattle() {
   battleState.rewardsClaimed = false;
 
   endBattleUI();
+
+  if (wasDefeat) {
+    // Heal first, then let main.js move the hero to the last health center.
+    const player = callbacks.getPlayer();
+    player.hp = player.maxHp;
+    if (callbacks.onDefeat) callbacks.onDefeat();
+  }
 
   if (callbacks.onBattleEnd) callbacks.onBattleEnd();
   if (callbacks.onSaveProgress) callbacks.onSaveProgress();

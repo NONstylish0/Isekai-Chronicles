@@ -81,11 +81,25 @@ export function normalizeSaveData(data, player, maps, itemDatabase, questStates)
     loadedQuests[questId] = { status, stage, rewardsClaimed };
   }
 
+  // Optional: the last health center the hero used. A bad or missing value is
+  // ignored, so old saves still load.
+  let lastHealthCenter = null;
+  if (isRecord(data.lastHealthCenter) && typeof data.lastHealthCenter.mapKey === "string" &&
+      hasOwn(maps, data.lastHealthCenter.mapKey)) {
+    const centerMap = maps[data.lastHealthCenter.mapKey];
+    const centerCol = savedInteger(data.lastHealthCenter, "col", -1, 0, centerMap.cols - 1);
+    const centerRow = savedInteger(data.lastHealthCenter, "row", -1, 0, centerMap.rows - 1);
+    if (centerCol !== null && centerCol >= 0 && centerRow !== null && centerRow >= 0) {
+      lastHealthCenter = { mapKey: data.lastHealthCenter.mapKey, col: centerCol, row: centerRow };
+    }
+  }
+
   return {
     player: { level, xp, gold, hp: loadedHp, maxHp, attackDamage },
     inventory: loadedInventory,
     quests: loadedQuests,
-    world: { mapKey, x, y }
+    world: { mapKey, x, y },
+    lastHealthCenter
   };
 }
 

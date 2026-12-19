@@ -26,7 +26,9 @@ No build tools, packages, or internet connection are required.
 - Whisper Woods, a forest route north of the Starting Meadow with a looping trail, side trails to four tall-grass clearings and a small pond
 - A second region north of Elderwood Forest, built like a classic adventure region: Willow Village, Briar Route, Amber City, Gloom Grove and Ironpeak City, linked by gates
 - Two new wild areas with wild monsters: the winding Briar Route and the big Gloom Grove jungle
-- Three service buildings in Amber City, each with a sign in front: a Health Center that restores HP, a Potion Shop that sells Healing Potions for 15 gold, and an Adventurers' Guild notice board
+- Three service buildings in Amber City, each with a sign in front: a Health Center that restores HP, a Potion Shop that sells four items, and an Adventurers' Guild notice board
+- A defeat does not end the run: the hero wakes up at the last Health Center used (or in Fantasy Town if none was used yet), with HP full
+- Shop stock: Healing Potion (15 gold), Greater Potion (40 gold), Power Seed (+1 attack for good, 60 gold) and Heart Seed (+5 maximum HP for good, 90 gold); potions show in the Inventory menu with their own Use buttons
 - Elderwood Forest, a third wild area east of Fantasy Town, entered from the east end of the main road or the south road
 - Forest monsters: Forest Boar, Moss Spider, and Sapling Treant
 - Stronger woods monsters: Dire Wolf, Bog Wisp, and Forest Troll

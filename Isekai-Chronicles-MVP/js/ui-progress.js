@@ -76,6 +76,17 @@ export function showLevelUpNotification(levelsGained, hpIncrease, attackIncrease
   }, 3500);
 }
 
+// A short message in the notification bar, for things like waking up after a defeat.
+export function showNotice(text) {
+  if (!uiElements.levelUpNotification) return;
+  uiElements.levelUpNotification.hidden = false;
+  uiElements.levelUpNotification.textContent = text;
+  window.clearTimeout(showNotice.timeoutId);
+  showNotice.timeoutId = window.setTimeout(() => {
+    uiElements.levelUpNotification.hidden = true;
+  }, 4000);
+}
+
 export function setSaveStatus(message) {
   if (uiElements.saveStatus) uiElements.saveStatus.textContent = message;
 }

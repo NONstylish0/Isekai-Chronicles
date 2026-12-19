@@ -20,21 +20,29 @@ export function getItemCount(inventory, itemId) {
   return inventory[itemId] || 0;
 }
 
-export function consumeHealingPotion(player, inventory, itemDatabase) {
-  if (inventory.healingPotion <= 0) {
-    return { used: false, message: "You don't have a Healing Potion." };
+// Use a healing item from the inventory. Other item types cannot be used.
+export function consumeItem(player, inventory, itemDatabase, itemId) {
+  const item = itemDatabase[itemId];
+  if (!item || item.effect !== "heal") {
+    return { used: false, message: "This item cannot be used here." };
+  }
+  if ((inventory[itemId] || 0) <= 0) {
+    return { used: false, message: `You don't have a ${item.name}.` };
   }
   if (player.hp >= player.maxHp) {
     return { used: false, message: "Your HP is already full." };
   }
-  if (!removeItem(inventory, itemDatabase, "healingPotion", 1)) {
-    return { used: false, message: "You don't have a Healing Potion." };
+  if (!removeItem(inventory, itemDatabase, itemId, 1)) {
+    return { used: false, message: `You don't have a ${item.name}.` };
   }
 
-  const potion = itemDatabase.healingPotion;
-  const recoveredHp = Math.min(potion.healAmount, player.maxHp - player.hp);
+  const recoveredHp = Math.min(item.healAmount, player.maxHp - player.hp);
   player.hp += recoveredHp;
   return { used: true, recoveredHp, message: `Recovered ${recoveredHp} HP.` };
+}
+
+export function consumeHealingPotion(player, inventory, itemDatabase) {
+  return consumeItem(player, inventory, itemDatabase, "healingPotion");
 }
 
 export function getInventorySaveData(inventory, itemDatabase) {

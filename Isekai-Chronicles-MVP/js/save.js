@@ -1,6 +1,6 @@
 import { SAVE_VERSION, SAVE_STORAGE_KEY, MAP_SCENERY_BUFFER } from "./core/constants.js";
 
-export function createSaveData(player, inventory, questStates, activeMapKey, maps, itemDatabase) {
+export function createSaveData(player, inventory, questStates, activeMapKey, maps, itemDatabase, lastHealthCenter = null) {
   const savedInventory = {};
   for (const itemId of Object.keys(itemDatabase)) {
     savedInventory[itemId] = inventory[itemId] || 0;
@@ -29,7 +29,10 @@ export function createSaveData(player, inventory, questStates, activeMapKey, map
       x: player.x,
       y: player.y,
       buffer: MAP_SCENERY_BUFFER
-    }
+    },
+    lastHealthCenter: lastHealthCenter
+      ? { mapKey: lastHealthCenter.mapKey, col: lastHealthCenter.col, row: lastHealthCenter.row }
+      : null
   };
 }
 
