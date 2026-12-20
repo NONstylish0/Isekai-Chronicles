@@ -71,27 +71,36 @@ function wrapInSceneryBuffer(coreWorld, coreCols, coreRows, sceneryAt) {
   return world;
 }
 
+// Each building style picks the tiles for its roof, walls, windows and door.
+// The service buildings have their own look, so they stand out from houses.
+const HOUSE_STYLES = {
+  house: { roof: "roof", wall: "wall", window: "window", door: "door" },
+  health: { roof: "roof_health", wall: "wall_health", window: "window_health", door: "door_health" },
+  guild: { roof: "roof_guild", wall: "wall_guild", window: "window_guild", door: "door_guild" }
+};
+
 // A house is drawn from roof tiles, wall tiles and one door tile.
 // door.side says if the door is on the top row or the bottom row.
-function addHouse(world, left, top, width, height, door) {
+function addHouse(world, left, top, width, height, door, style = "house") {
+  const tiles = HOUSE_STYLES[style] || HOUSE_STYLES.house;
   const doorOnTop = door.side === "top";
   const roofRows = doorOnTop ? height - 1 : Math.min(3, height - 2);
   for (let y = top; y < top + height; y++) {
     for (let x = left; x < left + width; x++) {
       const rowFromTop = y - top;
       const isRoof = doorOnTop ? rowFromTop > 0 : rowFromTop < roofRows;
-      world[y][x] = isRoof ? "roof" : "wall";
+      world[y][x] = isRoof ? tiles.roof : tiles.wall;
     }
   }
   const doorRow = doorOnTop ? top : top + height - 1;
-  world[doorRow][door.col] = "door";
+  world[doorRow][door.col] = tiles.door;
   // Windows sit on the wall row beside the door (or above the door on small houses).
   const windowRow = doorOnTop ? top : top + height - 2;
   if (width >= 4) {
-    world[windowRow][left + 1] = "window";
-    world[windowRow][left + width - 2] = "window";
+    world[windowRow][left + 1] = tiles.window;
+    world[windowRow][left + width - 2] = tiles.window;
   } else if (!doorOnTop) {
-    world[windowRow][door.col] = "window";
+    world[windowRow][door.col] = tiles.window;
   }
 }
 
@@ -214,7 +223,7 @@ for (let y = 23; y <= 25; y++) {
 }
 
 addHouse(townWorld, 30, 3, 3, 5, { col: 31, side: "bottom" });
-addHouse(townWorld, 37, 3, 6, 5, { col: 39, side: "bottom" });
+addHouse(townWorld, 37, 3, 6, 5, { col: 39, side: "bottom" }, "health");
 addHouse(townWorld, 30, 13, 3, 5, { col: 31, side: "bottom" });
 addHouse(townWorld, 37, 13, 6, 5, { col: 39, side: "bottom" });
 addHouse(townWorld, 30, 19, 3, 4, { col: 31, side: "bottom" });
@@ -612,7 +621,8 @@ for (let y = 10; y <= 16; y++) {
 }
 
 // A big hall on the north-west side and four houses around the streets.
-addHouse(amberWorld, 4, 4, 7, 5, { col: 7, side: "bottom" });
+// The big hall is the Health Center and one house is the Adventurers' Guild.
+addHouse(amberWorld, 4, 4, 7, 5, { col: 7, side: "bottom" }, "health");
 for (let y = 9; y <= 11; y++) amberWorld[y][7] = "path";
 addHouse(amberWorld, 3, 17, 5, 4, { col: 5, side: "top" });
 for (let y = 15; y <= 16; y++) amberWorld[y][5] = "path";
@@ -620,7 +630,7 @@ addHouse(amberWorld, 10, 17, 5, 4, { col: 12, side: "top" });
 for (let y = 15; y <= 16; y++) amberWorld[y][12] = "path";
 addHouse(amberWorld, 21, 4, 5, 4, { col: 23, side: "bottom" });
 for (let y = 8; y <= 11; y++) amberWorld[y][23] = "path";
-addHouse(amberWorld, 24, 17, 6, 4, { col: 26, side: "top" });
+addHouse(amberWorld, 24, 17, 6, 4, { col: 26, side: "top" }, "guild");
 for (let y = 15; y <= 16; y++) amberWorld[y][26] = "path";
 
 // A small pond with a sand bank in the north-east corner.

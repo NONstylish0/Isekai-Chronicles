@@ -31,7 +31,16 @@ const TILE_VARIANTS = {
   roof: ["roof_1"],
   wall: ["wall_1"],
   window: ["window_1"],
-  door: ["door_1"]
+  door: ["door_1"],
+  // Service buildings with their own look.
+  roof_health: ["roof_health"],
+  wall_health: ["wall_health"],
+  window_health: ["window_health"],
+  door_health: ["door_health"],
+  roof_guild: ["roof_guild"],
+  wall_guild: ["wall_guild"],
+  window_guild: ["window_guild"],
+  door_guild: ["door_guild"]
 };
 
 // Tile types with frames that play in order over time (like the water frames).

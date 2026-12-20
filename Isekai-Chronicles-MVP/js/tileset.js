@@ -367,6 +367,148 @@ const DOOR_FRAME = [
 ];
 const DOOR_1 = withPatches(WALL_BASE, [[4, 3, DOOR_FRAME]]);
 
+// ---------- Health Center tiles ----------
+// White walls and roof with red trim and a red cross, so a Health Center is
+// easy to tell apart from a normal house.
+
+const HEALTH_CROSS = [
+  "..%%%%..",
+  "..%%%%..",
+  "%%%%%%%%",
+  "%%%%%%%%",
+  "%%%%%%%%",
+  "%%%%%%%%",
+  "..%%%%..",
+  "..%%%%.."
+];
+
+const ROOF_HEALTH = tiled("p", [
+  [0, 0, ["SSSSSSSSSSSSSSSS"]],
+  [0, 1, ["TTTTTTTTTTTTTTTT"]],
+  [4, 4, HEALTH_CROSS],
+  [0, 15, ["aaaaaaaaaaaaaaaa"]]
+]);
+
+const WALL_HEALTH_BASE = [
+  "%%%%%%%%%%%%%%%%",
+  "cccccccccccccccc",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "NNNNNNNNNNNNNNNN",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "pppppppppppppppp",
+  "cccccccccccccccc",
+  "pppppppppppppppp",
+  "%%%%%%%%%%%%%%%%"
+];
+const WALL_HEALTH = WALL_HEALTH_BASE;
+
+const HEALTH_WINDOW_FRAME = [
+  "%%%%%%%%%",
+  "%jii%jii%",
+  "%iii%iii%",
+  "%hhh%hhh%",
+  "ppppppppp",
+  "%ggg%ggg%",
+  "%ggg%ggg%",
+  "%%%%%%%%%"
+];
+const WINDOW_HEALTH = withPatches(WALL_HEALTH_BASE, [[4, 3, HEALTH_WINDOW_FRAME]]);
+
+const HEALTH_DOOR_FRAME = [
+  "%%%%%%%%",
+  "%pppppp%",
+  "%pggggp%",
+  "%pgjjgp%",
+  "%pgjjgp%",
+  "%pggggp%",
+  "%pgjjgp%",
+  "%pggggp%",
+  "%pp%%pp%",
+  "%pppppp%",
+  "%pggggp%",
+  "%pggggp%",
+  "%pppppp%"
+];
+const DOOR_HEALTH = withPatches(WALL_HEALTH_BASE, [[4, 3, HEALTH_DOOR_FRAME]]);
+
+// ---------- Adventurers' Guild tiles ----------
+// Stone brick walls and a blue roof with gold crossed swords, so the Guild
+// hall stands out from the houses.
+
+const GUILD_EMBLEM = [
+  "nn....nn",
+  ".nn..nn.",
+  "..nnnn..",
+  "...nn...",
+  "...nn...",
+  "..nnnn..",
+  ".nn..nn.",
+  "nn....nn"
+];
+
+const ROOF_GUILD = tiled("y", [
+  [0, 0, ["xxxxxxxxxxxxxxxx"]],
+  [0, 1, ["zzzzzzzzzzzzzzzz"]],
+  [4, 4, GUILD_EMBLEM],
+  [0, 15, ["xxxxxxxxxxxxxxxx"]]
+]);
+
+const WALL_GUILD_BASE = [
+  "WWWWWWWWWWWWWWWW",
+  "WKKKKKKKKKKKKKKW",
+  "WLLLLLLLLLLLLLLW",
+  "WKLLLLLKLLLLLLKW",
+  "WKKKKKKKKKKKKKKW",
+  "WLLLLLLLLLLLLLLW",
+  "WLLLLKLLLLKLLLLW",
+  "WKKKKKKKKKKKKKKW",
+  "WLLLLLLLLLLLLLLW",
+  "WKLLLLLKLLLLLLKW",
+  "WKKKKKKKKKKKKKKW",
+  "WLLLLLLLLLLLLLLW",
+  "WLLLLKLLLLKLLLLW",
+  "WKKKKKKKKKKKKKKW",
+  "WLLLLLLLLLLLLLLW",
+  "WWWWWWWWWWWWWWWW"
+];
+const WALL_GUILD = WALL_GUILD_BASE;
+
+const GUILD_WINDOW_FRAME = [
+  "KKKKKKKKK",
+  "KmnnnnnmK",
+  "Kmn&&&nmK",
+  "KmnnnnnmK",
+  "KKKKKKKKK",
+  "Kmn&&&nmK",
+  "KmnnnnnmK",
+  "KKKKKKKKK"
+];
+const WINDOW_GUILD = withPatches(WALL_GUILD_BASE, [[4, 3, GUILD_WINDOW_FRAME]]);
+
+const GUILD_DOOR_FRAME = [
+  "WWWWWWWW",
+  "W&&&&&&W",
+  "WXYXXYXW",
+  "WXZXXZXW",
+  "WXXXXXXW",
+  "WXX&&XXW",
+  "WXX&&XXW",
+  "WXZXXZXW",
+  "WXXXXXXW",
+  "WXYXXYXW",
+  "WXXXXXXW",
+  "WXZXXZXW",
+  "WWWWWWWW"
+];
+const DOOR_GUILD = withPatches(WALL_GUILD_BASE, [[4, 3, GUILD_DOOR_FRAME]]);
+
 // ---------- Trees, bushes, rocks and flowers (see-through backgrounds) ----------
 
 const TREE_1 = [
@@ -894,9 +1036,17 @@ export const TILES = {
   rock_1: ROCK_1,
   // Buildings and fences
   roof_1: ROOF_1,
+  roof_health: ROOF_HEALTH,
+  roof_guild: ROOF_GUILD,
   wall_1: WALL_1,
+  wall_health: WALL_HEALTH,
+  wall_guild: WALL_GUILD,
   window_1: WINDOW_1,
+  window_health: WINDOW_HEALTH,
+  window_guild: WINDOW_GUILD,
   door_1: DOOR_1,
+  door_health: DOOR_HEALTH,
+  door_guild: DOOR_GUILD,
   stonewall_1: STONEWALL_1,
   fence_1: FENCE_1,
   fence_v: FENCE_V,
