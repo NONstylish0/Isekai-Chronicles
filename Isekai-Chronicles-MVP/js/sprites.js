@@ -40,7 +40,11 @@ const TILE_VARIANTS = {
   roof_guild: ["roof_guild"],
   wall_guild: ["wall_guild"],
   window_guild: ["window_guild"],
-  door_guild: ["door_guild"]
+  door_guild: ["door_guild"],
+  roof_shop: ["roof_shop"],
+  wall_shop: ["wall_shop"],
+  window_shop: ["window_shop"],
+  door_shop: ["door_shop"]
 };
 
 // Tile types with frames that play in order over time (like the water frames).

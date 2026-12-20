@@ -2,6 +2,7 @@ const SOLID_TILES = new Set([
   "tree", "rock", "building", "water", "roof", "wall", "window",
   "roof_health", "wall_health", "window_health",
   "roof_guild", "wall_guild", "window_guild",
+  "roof_shop", "wall_shop", "window_shop",
   "stonewall", "fence", "fenceV", "cliff", "river", "bridge", "bush",
   "sign_health", "sign_shop", "sign_guild"
 ]);

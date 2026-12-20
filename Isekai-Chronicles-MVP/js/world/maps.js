@@ -76,7 +76,8 @@ function wrapInSceneryBuffer(coreWorld, coreCols, coreRows, sceneryAt) {
 const HOUSE_STYLES = {
   house: { roof: "roof", wall: "wall", window: "window", door: "door" },
   health: { roof: "roof_health", wall: "wall_health", window: "window_health", door: "door_health" },
-  guild: { roof: "roof_guild", wall: "wall_guild", window: "window_guild", door: "door_guild" }
+  guild: { roof: "roof_guild", wall: "wall_guild", window: "window_guild", door: "door_guild" },
+  shop: { roof: "roof_shop", wall: "wall_shop", window: "window_shop", door: "door_shop" }
 };
 
 // A house is drawn from roof tiles, wall tiles and one door tile.
@@ -626,7 +627,7 @@ addHouse(amberWorld, 4, 4, 7, 5, { col: 7, side: "bottom" }, "health");
 for (let y = 9; y <= 11; y++) amberWorld[y][7] = "path";
 addHouse(amberWorld, 3, 17, 5, 4, { col: 5, side: "top" });
 for (let y = 15; y <= 16; y++) amberWorld[y][5] = "path";
-addHouse(amberWorld, 10, 17, 5, 4, { col: 12, side: "top" });
+addHouse(amberWorld, 10, 17, 5, 4, { col: 12, side: "top" }, "shop");
 for (let y = 15; y <= 16; y++) amberWorld[y][12] = "path";
 addHouse(amberWorld, 21, 4, 5, 4, { col: 23, side: "bottom" });
 for (let y = 8; y <= 11; y++) amberWorld[y][23] = "path";

@@ -28,7 +28,7 @@ No build tools, packages, or internet connection are required.
 - Two new wild areas with wild monsters: the winding Briar Route and the big Gloom Grove jungle
 - A Health Center in Fantasy Town, on the main street, so a new hero can heal and save a respawn point before reaching Amber City
 - Three service buildings in Amber City, each with a sign in front: a Health Center that restores HP, a Potion Shop that sells four items, and an Adventurers' Guild notice board
-- Health Centers (white walls, red trim and red crosses on the roof) and the Guild (stone walls, blue roof with gold crests) look different from the normal houses
+- Health Centers (white walls, red trim and red crosses on the roof), the Guild (stone walls, blue roof with gold crests) and the Potion Shop (wooden walls, purple roof with a gold potion bottle) look different from the normal houses
 - A defeat does not end the run: the hero wakes up at the last Health Center used (or in Fantasy Town if none was used yet), with HP full
 - Shop stock: Healing Potion (15 gold), Greater Potion (40 gold), Power Seed (+1 attack for good, 60 gold) and Heart Seed (+5 maximum HP for good, 90 gold); potions show in the Inventory menu with their own Use buttons
 - Elderwood Forest, a third wild area east of Fantasy Town, entered from the east end of the main road or the south road

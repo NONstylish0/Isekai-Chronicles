@@ -509,6 +509,66 @@ const GUILD_DOOR_FRAME = [
 ];
 const DOOR_GUILD = withPatches(WALL_GUILD_BASE, [[4, 3, GUILD_DOOR_FRAME]]);
 
+// ---------- Potion Shop tiles ----------
+// Warm wooden walls and a purple roof with a gold potion bottle, so the
+// Potion Shop is easy to find in Amber City.
+
+const POTION_ICON = [
+  "...mm...",
+  "...++...",
+  "..+&&+..",
+  ".+&&&&+.",
+  "+&&n&&&+",
+  "+&&n&&&+",
+  ".+&&&&+.",
+  "..+&&+.."
+];
+
+const ROOF_SHOP = tiled("-", [
+  [0, 0, ["++++++++++++++++"]],
+  [4, 4, POTION_ICON],
+  [0, 15, ["++++++++++++++++"]]
+]);
+
+const WALL_SHOP_BASE = [
+  "WWWWWWWWWWWWWWWW",
+  "WYYYYYYYYYYYYYYW",
+  "WZZZZZZZZZZZZZZW",
+  "WYYYYYYYYYYYYYYW",
+  "WYYYYYYYYYYYYYYW",
+  "WXXXXXXXXXXXXXXW",
+  "WYYYYYYYYYYYYYYW",
+  "WZZZZZZZZZZZZZZW",
+  "WYYYYYYYYYYYYYYW",
+  "WYYYYYYYYYYYYYYW",
+  "WXXXXXXXXXXXXXXW",
+  "WYYYYYYYYYYYYYYW",
+  "WZZZZZZZZZZZZZZW",
+  "WYYYYYYYYYYYYYYW",
+  "WYYYYYYYYYYYYYYW",
+  "WWWWWWWWWWWWWWWW"
+];
+const WALL_SHOP = WALL_SHOP_BASE;
+
+const WINDOW_SHOP = withPatches(WALL_SHOP_BASE, [[4, 3, WINDOW_FRAME]]);
+
+const SHOP_DOOR_FRAME = [
+  "WWWWWWWW",
+  "W++++++W",
+  "WXZXXZXW",
+  "WXXXXXXW",
+  "WXX&&XXW",
+  "WXZXXZXW",
+  "WXXXXXXW",
+  "WXZXXZXW",
+  "WXXXXXXW",
+  "WXX&&XXW",
+  "WXZXXZXW",
+  "WXXXXXXW",
+  "WWWWWWWW"
+];
+const DOOR_SHOP = withPatches(WALL_SHOP_BASE, [[4, 3, SHOP_DOOR_FRAME]]);
+
 // ---------- Trees, bushes, rocks and flowers (see-through backgrounds) ----------
 
 const TREE_1 = [
@@ -1038,15 +1098,19 @@ export const TILES = {
   roof_1: ROOF_1,
   roof_health: ROOF_HEALTH,
   roof_guild: ROOF_GUILD,
+  roof_shop: ROOF_SHOP,
   wall_1: WALL_1,
   wall_health: WALL_HEALTH,
   wall_guild: WALL_GUILD,
+  wall_shop: WALL_SHOP,
   window_1: WINDOW_1,
   window_health: WINDOW_HEALTH,
   window_guild: WINDOW_GUILD,
+  window_shop: WINDOW_SHOP,
   door_1: DOOR_1,
   door_health: DOOR_HEALTH,
   door_guild: DOOR_GUILD,
+  door_shop: DOOR_SHOP,
   stonewall_1: STONEWALL_1,
   fence_1: FENCE_1,
   fence_v: FENCE_V,
