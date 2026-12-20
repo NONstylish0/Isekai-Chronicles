@@ -32,16 +32,19 @@ export function getZoom() {
 // The camera works in world pixels. A bigger view scale shows a bigger part
 // of the map, and the renderer scales that part to fill the screen, so the
 // whole map zooms instead of only moving the camera.
+//
+// The camera stays on the hero, so the hero is always in the middle of the
+// screen (a little below the middle, because VIEW_OFFSET shows more of the
+// map above the hero). Near the edge of a map the view goes past the map
+// edge. The renderer paints that empty space with a dark color.
 export function getCameraPosition(player, map, tileSize, viewportWidth, viewportHeight) {
   const scale = currentViewScale;
   const viewWidth = viewportWidth * scale;
   const viewHeight = viewportHeight * scale;
   const offset = VIEW_OFFSET * scale;
-  const maxX = Math.max(0, map.cols * tileSize - viewWidth);
-  const maxY = Math.max(0, map.rows * tileSize - viewHeight);
   return {
-    x: Math.max(0, Math.min(player.x - viewWidth / 2 - offset, maxX)),
-    y: Math.max(0, Math.min(player.y - viewHeight / 2 - offset, maxY)),
+    x: player.x - viewWidth / 2,
+    y: player.y - viewHeight / 2 - offset,
     width: viewWidth,
     height: viewHeight
   };

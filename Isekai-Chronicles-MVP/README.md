@@ -40,8 +40,8 @@ No build tools, packages, or internet connection are required.
 - Healing Potion inventory with monster drops and combat/out-of-combat use
 - Versioned local save data for player progress, inventory, quest state, and location
 - Confirmation-protected New Game / Reset option
-- Camera follows the player
-- The camera view is slightly higher, so a bit more of the map is visible above the hero; the Settings menu has a View slider that zooms the whole map (tiles, hero and townsfolk) from 80% to 160%
+- Camera follows the player and keeps the hero in the middle of the screen; the view sits slightly higher, so a bit more of the map is visible above the hero, and the space past the map edge shows as dark
+- The Settings menu has a View slider that zooms the whole map (tiles, hero and townsfolk) from 80% to 160%
 - A Town Map in the menu, in old-school handheld style: the whole region with paths, towns, forests and mountains, a blinking marker on the hero's current area
 - Natural map borders: stone walls and fences around Fantasy Town, cliffs and a river with a wooden bridge in the meadow, and tree clusters in forests
 - A 3-tile non-walkable scenery buffer around every map so the camera never shows a flat edge

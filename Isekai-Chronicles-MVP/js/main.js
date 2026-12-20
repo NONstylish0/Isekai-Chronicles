@@ -417,7 +417,10 @@ function render(timestamp) {
   const viewWorldW = camera.width;
   const viewWorldH = camera.height;
 
-  ctx.clearRect(0, 0, viewW, viewH);
+  // Paint the whole screen dark first. This is what shows where the view goes
+  // past the edge of the map, because the camera stays on the hero.
+  ctx.fillStyle = "#0d1511";
+  ctx.fillRect(0, 0, viewW, viewH);
   // Zoom: stretch the visible part of the world to fill the whole screen.
   // A bigger view scale shows more world pixels, so everything looks smaller.
   ctx.save();
