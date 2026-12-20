@@ -410,15 +410,24 @@ function render(timestamp) {
   const viewW = canvas.width;
   const viewH = canvas.height;
   // One shared camera function, so the Settings view option changes the view.
+  // camera.width and camera.height are the visible part in world pixels.
   const camera = getCameraPosition(player, activeMap, TILE, viewW, viewH);
   const cameraX = camera.x;
   const cameraY = camera.y;
+  const viewWorldW = camera.width;
+  const viewWorldH = camera.height;
 
   ctx.clearRect(0, 0, viewW, viewH);
+  // Zoom: stretch the visible part of the world to fill the whole screen.
+  // A bigger view scale shows more world pixels, so everything looks smaller.
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.scale(viewW / viewWorldW, viewH / viewWorldH);
+
   const startCol = Math.floor(cameraX / TILE);
-  const endCol = Math.ceil((cameraX + viewW) / TILE);
+  const endCol = Math.ceil((cameraX + viewWorldW) / TILE);
   const startRow = Math.floor(cameraY / TILE);
-  const endRow = Math.ceil((cameraY + viewH) / TILE);
+  const endRow = Math.ceil((cameraY + viewWorldH) / TILE);
 
   for (let row = startRow; row < endRow; row++) {
     for (let col = startCol; col < endCol; col++) {
@@ -456,6 +465,7 @@ function render(timestamp) {
       drawPlayerSprite(ctx, ax, ay, playerFacing, walkFrame);
     }
   }
+  ctx.restore();
 }
 
 function update(dt) {

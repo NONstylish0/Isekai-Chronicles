@@ -122,10 +122,10 @@ export function renderSettingsMenu() {
   const scale = getViewScale();
   const percent = Math.round(scale * 100);
   const content = "<strong>Settings</strong>" +
-    "<p>View (fov) — how much of the map the camera shows. Drag the slider to change it.</p>" +
+    "<p>View size (zoom) — how big the map looks. Drag the slider to change it.</p>" +
     `<label class="view-slider-label" for="view-scale-slider">View size: <b id="view-scale-value">${percent}%</b></label>` +
     `<input id="view-scale-slider" class="view-slider" type="range" min="${VIEW_MIN_SCALE}" max="${VIEW_MAX_SCALE}" step="${VIEW_STEP}" value="${scale}" aria-label="Camera view size">` +
-    `<p class="view-slider-hint">${Math.round(VIEW_MIN_SCALE * 100)}% shows less of the map. ${Math.round(VIEW_MAX_SCALE * 100)}% shows more.</p>`;
+    `<p class="view-slider-hint">${Math.round(VIEW_MIN_SCALE * 100)}% zooms in (less of the map). ${Math.round(VIEW_MAX_SCALE * 100)}% zooms out (more of the map).</p>`;
   if (uiElements.menuStatus) {
     uiElements.menuStatus.innerHTML = content;
     const slider = uiElements.menuStatus.querySelector("#view-scale-slider");
