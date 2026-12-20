@@ -15,7 +15,7 @@ No build tools, packages, or internet connection are required.
 - Unified game screen with player, rank, location, and menu panels
 - Full-screen map canvas with the player card, stats, location, objective and save status as HUD overlays on the screen
 - Character, Inventory, Quests and the main menu open as overlay panels on top of the map, as do dialogue and battles
-- Placeholder Character, Inventory, Quests and Map menu entries; the Settings menu has a View option to pick the camera fov (Tight, Normal, Wide)
+- Placeholder Character, Inventory, Quests and Map menu entries; the Settings menu has a View slider to set the camera fov from 80% to 160%
 - Keyboard movement
 - Three interactable town NPCs with reusable dialogue
 - Introductory quest tracking with Gold and XP rewards
@@ -40,7 +40,7 @@ No build tools, packages, or internet connection are required.
 - Versioned local save data for player progress, inventory, quest state, and location
 - Confirmation-protected New Game / Reset option
 - Camera follows the player
-- The camera view is slightly higher, so a bit more of the map is visible above the hero; the Settings menu has a View option to pick the fov (Tight, Normal, Wide)
+- The camera view is slightly higher, so a bit more of the map is visible above the hero; the Settings menu has a View slider to set the fov from 80% to 160%
 - Natural map borders: stone walls and fences around Fantasy Town, cliffs and a river with a wooden bridge in the meadow, and tree clusters in forests
 - A 3-tile non-walkable scenery buffer around every map so the camera never shows a flat edge
 - Collision with trees, rocks, bushes, buildings, walls, fences, cliffs, water, and world boundaries

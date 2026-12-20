@@ -1,7 +1,7 @@
 import { uiElements, callbacks } from "./ui.js";
 import { quests as questDefinitions } from "./data/quest-data.js";
 import { xpRequiredForNextLevel } from "./player.js";
-import { getViewScale, VIEW_OPTIONS } from "./world/camera.js";
+import { getViewScale, VIEW_MIN_SCALE, VIEW_MAX_SCALE, VIEW_STEP } from "./world/camera.js";
 
 
 export function renderQuestMenu() {
@@ -117,23 +117,23 @@ export function renderShopMenu() {
     }
   }
 }
-// The Settings menu: pick how much of the map the camera shows (fov).
+// The Settings menu: slide to set how much of the map the camera shows (fov).
 export function renderSettingsMenu() {
-  const currentScale = getViewScale();
-  let content = "<strong>Settings</strong><p>View (fov) — how much of the map the camera shows:</p>";
-  for (const [key, option] of Object.entries(VIEW_OPTIONS)) {
-    const selected = currentScale === option.scale ? " \u2713" : "";
-    content += `<button type="button" class="item-use-button" data-view="${key}">${option.label} (${option.scale * 100}% fov)${selected}</button>`;
-  }
+  const scale = getViewScale();
+  const percent = Math.round(scale * 100);
+  const content = "<strong>Settings</strong>" +
+    "<p>View (fov) — how much of the map the camera shows. Drag the slider to change it.</p>" +
+    `<label class="view-slider-label" for="view-scale-slider">View size: <b id="view-scale-value">${percent}%</b></label>` +
+    `<input id="view-scale-slider" class="view-slider" type="range" min="${VIEW_MIN_SCALE}" max="${VIEW_MAX_SCALE}" step="${VIEW_STEP}" value="${scale}" aria-label="Camera view size">` +
+    `<p class="view-slider-hint">${Math.round(VIEW_MIN_SCALE * 100)}% shows less of the map. ${Math.round(VIEW_MAX_SCALE * 100)}% shows more.</p>`;
   if (uiElements.menuStatus) {
     uiElements.menuStatus.innerHTML = content;
-    for (const button of uiElements.menuStatus.querySelectorAll("[data-view]")) {
-      button.addEventListener("click", () => {
-        const scale = VIEW_OPTIONS[button.dataset.view]?.scale;
-        if (scale == null) return;
-        callbacks.setViewScale?.(scale);
-        renderSettingsMenu();
-      });
-    }
+    const slider = uiElements.menuStatus.querySelector("#view-scale-slider");
+    const value = uiElements.menuStatus.querySelector("#view-scale-value");
+    slider?.addEventListener("input", () => {
+      const next = Number(slider.value);
+      callbacks.setViewScale?.(next);
+      if (value) value.textContent = `${Math.round(next * 100)}%`;
+    });
   }
 }

@@ -2,17 +2,20 @@
 // more of the map above the hero.
 export const VIEW_OFFSET = 24;
 
-// View options: the user picks how much of the map the camera shows (fov).
-export const VIEW_OPTIONS = {
-  tight: { label: "Tight", scale: 0.9 },
-  normal: { label: "Normal", scale: 1 },
-  wide: { label: "Wide", scale: 1.2 }
-};
+// The Settings slider sets how much of the map the camera shows (fov).
+// 100% is the normal view. Smaller shows less, bigger shows more.
+export const VIEW_MIN_SCALE = 0.8;
+export const VIEW_MAX_SCALE = 1.6;
+export const VIEW_STEP = 0.05;
+export const VIEW_DEFAULT_SCALE = 1;
 
-let currentViewScale = VIEW_OPTIONS.normal.scale;
+let currentViewScale = VIEW_DEFAULT_SCALE;
 
 export function setViewScale(scale) {
-  currentViewScale = scale;
+  const value = Number(scale);
+  if (!Number.isFinite(value)) return;
+  // Keep the value inside the slider range.
+  currentViewScale = Math.min(VIEW_MAX_SCALE, Math.max(VIEW_MIN_SCALE, value));
 }
 
 export function getViewScale() {

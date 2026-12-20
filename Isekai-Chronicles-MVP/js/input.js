@@ -12,6 +12,9 @@ export function getSuppressedKeys() {
 export function setupInput(callbacks) {
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
+    // Let the Settings view slider use the arrow keys.
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.type === "range") return;
     if (callbacks.isBattleOpen?.()) {
       event.preventDefault();
       return;

@@ -626,6 +626,21 @@ kbd {
 }
 .item-use-button:hover { border-color: var(--accent); background: #365441; }
 .inventory-message { min-height: 13px; color: var(--accent); }
+.view-slider-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--text);
+}
+.view-slider-label b { color: var(--gold); }
+.view-slider {
+  width: 100%;
+  margin-top: 8px;
+  accent-color: #d2df91;
+  cursor: pointer;
+}
+.view-slider-hint { color: var(--muted); font-size: 11px; }
 
 /* ---------- Small screens ---------- */
 
