@@ -69,5 +69,8 @@ All art comes from `js/tileset.js`. It holds one palette of colors and one set o
 
 Houses already use the `roof_1`, `wall_1`, `window_1` and `door_1` tiles. The HUD and battle avatars use `getTileUrl("tile_name")`, so they come from the same tile set too.
 
+### PNG tile sheet
+The owner's sheet `assets/poke-sheet.png` is 11x10 tiles of 16x16 pixels. `PNG_TILES` in `js/tileset.js` maps a tile name to `[column, row]` in that sheet. Today it only lists grass, flowers, water, river and shore (a first guess). Any tile not in the list still uses the letter grids above. A second file, `assets/poke-assets.png`, holds whole sprites and nothing uses it yet.
+
 ## Next milestone
 Expand monster, region, and item progression.
