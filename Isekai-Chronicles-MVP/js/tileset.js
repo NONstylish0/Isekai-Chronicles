@@ -1144,6 +1144,34 @@ export const TILES = {
   monster_treant: TREANT
 };
 
+// ---------- PNG tile sheet ----------
+// Tiles that come from a PNG sheet in assets/ instead of the letter grids.
+// Each entry is [column, row] of a 16x16 tile in assets/poke-sheet.png.
+// Tiles without an entry keep using the letter grids in TILES below.
+// (First guess at the sheet. Change these numbers if a tile is wrong.)
+
+export const PNG_TILES = {
+  // Grass: plain, with small tufts, with clover
+  grass_1: [2, 0],
+  grass_2: [1, 0],
+  grass_3: [0, 0],
+  grass_4: [2, 0],
+  // Flowers on grass
+  flower_1: [3, 3],
+  flower_2: [4, 3],
+  flower_3: [3, 3],
+  // Water with small waves
+  water_1: [3, 2],
+  water_2: [0, 3],
+  river_1: [3, 2],
+  river_2: [0, 3],
+  // White sand with speckles
+  shore_1: [5, 2]
+};
+
+const PNG_SHEET_URL = "assets/poke-sheet.png";
+const pngSheet = { image: null };
+
 // ---------- The atlas: one canvas that holds every tile ----------
 
 const ATLAS_COLUMNS = 8;
@@ -1152,6 +1180,21 @@ const ATLAS_CELL_WIDTH = 16;
 let atlasCanvas = null;
 let atlasRects = null;
 const urlCache = new Map();
+
+// Load the PNG sheet once. When it is ready, the atlas is painted again so
+// the PNG tiles show in the game. Until then (or if it fails) the grids show.
+function loadPngSheet() {
+  if (pngSheet.image || typeof Image === "undefined") return;
+  const image = new Image();
+  image.onload = () => {
+    pngSheet.image = image;
+    atlasCanvas = null;
+    atlasRects = null;
+    urlCache.clear();
+  };
+  image.src = PNG_SHEET_URL;
+}
+loadPngSheet();
 
 function buildAtlas() {
   const names = Object.keys(TILES);
@@ -1183,6 +1226,13 @@ function buildAtlas() {
 
   for (const name of names) {
     const rect = rects[name];
+    const png = PNG_TILES[name];
+    if (png && pngSheet.image) {
+      // Cut the 16x16 tile out of the PNG sheet.
+      g.imageSmoothingEnabled = false;
+      g.drawImage(pngSheet.image, png[0] * ATLAS_CELL_WIDTH, png[1] * ATLAS_CELL_WIDTH, rect.w, rect.h, rect.x, rect.y, rect.w, rect.h);
+      continue;
+    }
     const grid = TILES[name];
     for (let py = 0; py < grid.length; py++) {
       const row = grid[py];

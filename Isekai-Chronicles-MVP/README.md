@@ -43,6 +43,7 @@ No build tools, packages, or internet connection are required.
 - Camera follows the player and keeps the hero exactly in the middle of the screen; the space past the map edge shows as dark
 - The Settings menu has a View slider that zooms the whole map (tiles, hero and townsfolk) from 80% to 160%
 - A Town Map in the menu, in old-school handheld style: the whole region with paths, towns, forests and mountains, a blinking marker on the hero's current area
+- Grass, flowers, water and sand tiles come from assets/poke-sheet.png (first guess at the sheet); the rest of the art still uses the drawn tiles in js/tileset.js
 - Natural map borders: stone walls and fences around Fantasy Town, cliffs and a river with a wooden bridge in the meadow, and tree clusters in forests
 - A 3-tile non-walkable scenery buffer around every map so the camera never shows a flat edge
 - Collision with trees, rocks, bushes, buildings, walls, fences, cliffs, water, and world boundaries
