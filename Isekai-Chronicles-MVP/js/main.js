@@ -42,6 +42,7 @@ import {
 } from "./ui-progress.js";
 import { renderQuestMenu, renderCharacterMenu, renderInventoryMenu, renderShopMenu, renderSettingsMenu } from "./ui-menus.js";
 import { getCameraPosition, setViewScale } from "./world/camera.js";
+import { renderMapMenu } from "./map-menu.js";
 import * as dialogueModule from "./dialogue.js";
 import * as dialogueActions from "./dialogue-actions.js";
 import * as combatModule from "./combat.js";
@@ -326,6 +327,8 @@ initUI(
     renderCharacterMenu,
     renderInventoryMenu,
     renderSettingsMenu,
+    renderMapMenu,
+    getActiveMapKey,
     setViewScale,
     startNewGame: handleNewGame,
     acceptQuest: dialogueActions.acceptQuest,

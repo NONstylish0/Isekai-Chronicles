@@ -53,6 +53,8 @@ export const callbacks = {
   renderInventoryMenu: null,
   startNewGame: null,
   renderSettingsMenu: null,
+  renderMapMenu: null,
+  getActiveMapKey: null,
   setViewScale: null,
   acceptQuest: null,
   declineQuest: null,
@@ -105,4 +107,5 @@ function setupEventListeners() {
   document.querySelector("[data-menu=\"Character\"]")?.addEventListener("click", callbacks.renderCharacterMenu);
   document.querySelector("[data-menu=\"Inventory\"]")?.addEventListener("click", callbacks.renderInventoryMenu);
   document.querySelector("[data-menu=\"Settings\"]")?.addEventListener("click", callbacks.renderSettingsMenu);
+  document.querySelector("[data-menu=\"Map\"]")?.addEventListener("click", callbacks.renderMapMenu);
 }
